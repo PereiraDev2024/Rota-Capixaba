@@ -1,0 +1,72 @@
+<!--meta
+{
+  "tipo": "inicio",
+  "titulo": "Rota Capixaba: monte seu passeio de um dia no Espírito Santo",
+  "descricao": "Monte um roteiro de um dia no Espírito Santo pelo tempo e orçamento que você tem. Destinos com fotos, mapa interativo e dicas de praias, montanhas e parques.",
+  "anuncio": false
+}
+-->
+    <section class="capa-foto capa-inicio" style="--foto: url('https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Convento_da_Penha_e_Terceira_Ponte_com_Mar_e_Vit%C3%B3ria_ao_fundo.jpg/1280px-Convento_da_Penha_e_Terceira_Ponte_com_Mar_e_Vit%C3%B3ria_ao_fundo.jpg')">
+      <div class="container capa-foto-conteudo">
+        <span class="selo"><i class="bi bi-stars me-1" aria-hidden="true"></i>{{TOTAL_DESTINOS}} destinos no Espírito Santo</span>
+        <h1>Seu passeio de um dia no Espírito Santo, montado em segundos</h1>
+        <p class="lead">Diga de onde sai, quanto tempo e quanto quer gastar. A gente monta o roteiro com a ordem das paradas, os horários e o custo estimado.</p>
+        <form class="busca-capa" action="/destinos/" method="get" role="search">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <label for="busca-inicio" class="visually-hidden">Buscar destino</label>
+          <input id="busca-inicio" name="q" type="search" placeholder="Buscar praia, cidade ou parque..." autocomplete="off">
+          <button type="submit" class="btn btn-destaque">Buscar</button>
+        </form>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          <a class="btn btn-destaque btn-lg" href="/roteiro/"><i class="bi bi-magic me-1" aria-hidden="true"></i>Monte seu roteiro</a>
+          <a class="btn btn-vidro btn-lg" href="/mapa/"><i class="bi bi-map me-1" aria-hidden="true"></i>Ver no mapa</a>
+        </div>
+      </div>
+      <p class="credito-foto">Foto: <a href="https://commons.wikimedia.org/wiki/File:Convento_da_Penha_e_Terceira_Ponte_com_Mar_e_Vit%C3%B3ria_ao_fundo.jpg" rel="noopener">Tavelini</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>, via Wikimedia Commons</p>
+    </section>
+
+    <section class="container passos">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <div class="passo"><span class="passo-num">1</span><div><p class="fw-bold mb-1">Conte seu dia</p><p class="mb-0 small">De onde sai, a que horas, quanto tempo tem e quanto quer gastar.</p></div></div>
+        </div>
+        <div class="col-md-4">
+          <div class="passo"><span class="passo-num">2</span><div><p class="fw-bold mb-1">Receba roteiros</p><p class="mb-0 small">Até 3 opções que cabem no tempo e no orçamento, com horários e mapa.</p></div></div>
+        </div>
+        <div class="col-md-4">
+          <div class="passo"><span class="passo-num">3</span><div><p class="fw-bold mb-1">Saia com o GPS pronto</p><p class="mb-0 small">Abra a rota no Google Maps com um toque e aproveite o passeio.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="container py-5">
+      <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+          <p class="sobretitulo mb-1">Para começar</p>
+          <h2 class="titulo-secao mb-0">Destinos em destaque</h2>
+        </div>
+        <a href="/destinos/" class="link-seta">Ver todos <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+      </div>
+      {{CARTOES_DESTAQUE}}
+    </section>
+
+    <section class="faixa-roteiro">
+      <div class="container py-5">
+        <div class="row align-items-center g-4">
+          <div class="col-lg-7">
+            <p class="sobretitulo text-white-50 mb-1">Montador de roteiro</p>
+            <h2 class="titulo-secao text-white">Tem 8 horas e R$ 200? Veja o que cabe no seu dia.</h2>
+            <p class="text-white-50 mb-0">O montador considera a estrada de ida e volta, o tempo sugerido em cada lugar e uma folga entre as paradas. Mostra o custo com combustível e alimentação e explica por que um destino ficou de fora.</p>
+          </div>
+          <div class="col-lg-5 text-lg-end">
+            <a class="btn btn-destaque btn-lg" href="/roteiro/">Montar meu roteiro <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="container py-5">
+      <p class="sobretitulo mb-1">Antes de sair</p>
+      <h2 class="titulo-secao mb-4">Guias para planejar</h2>
+      {{LISTA_GUIAS}}
+    </section>

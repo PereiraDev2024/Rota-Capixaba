@@ -1,0 +1,86 @@
+<!--meta
+{
+  "tipo": "pagina",
+  "titulo": "Monte seu roteiro de um dia no Espírito Santo",
+  "descricao": "Informe de onde sai, o tempo e o orçamento e receba roteiros de um dia no Espírito Santo com ordem das paradas, horários, custo estimado e mapa.",
+  "migalhas": [],
+  "anuncio": false,
+  "scripts": ["leaflet", "roteiro"]
+}
+-->
+    <section class="cabecalho-pagina">
+      <div class="container">
+        <h1><i class="bi bi-magic me-2" aria-hidden="true"></i>Monte seu roteiro</h1>
+        <p class="lead mb-0">Conte como é o seu dia e veja o que cabe no tempo e no bolso.</p>
+      </div>
+    </section>
+
+    <div class="container py-4">
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <form id="form-roteiro" class="painel-lateral formulario-roteiro" novalidate>
+            <div class="mb-3">
+              <label for="partida" class="form-label">Saindo de</label>
+              <select id="partida" class="form-select">{{OPCOES_PARTIDA}}</select>
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label for="saida" class="form-label">Saída</label>
+                <input id="saida" type="time" class="form-control" value="08:00" required>
+              </div>
+              <div class="col-6">
+                <label for="horas" class="form-label">Tempo (horas)</label>
+                <input id="horas" type="number" class="form-control" value="9" min="2" max="16" step="0.5" required>
+              </div>
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label for="orcamento" class="form-label">Orçamento (R$)</label>
+                <input id="orcamento" type="number" class="form-control" value="250" min="0" step="10" required>
+              </div>
+              <div class="col-6">
+                <label for="pessoas" class="form-label">Pessoas</label>
+                <input id="pessoas" type="number" class="form-control" value="2" min="1" max="8" step="1" required>
+              </div>
+            </div>
+            <fieldset class="mb-3">
+              <legend class="form-label fs-6">O que você curte? <span class="text-secondary small">(opcional)</span></legend>
+              <div class="d-flex flex-wrap gap-2">{{OPCOES_TIPO}}
+              </div>
+            </fieldset>
+            <details class="mb-3">
+              <summary class="small fw-semibold">Ajustar custos de referência</summary>
+              <div class="row g-2 mt-1">
+                <div class="col-6">
+                  <label for="consumo" class="form-label small">Consumo (km/L)</label>
+                  <input id="consumo" type="number" class="form-control form-control-sm" value="10" min="3" max="30" step="0.5">
+                </div>
+                <div class="col-6">
+                  <label for="litro" class="form-label small">Combustível (R$/L)</label>
+                  <input id="litro" type="number" class="form-control form-control-sm" value="6.20" min="1" max="15" step="0.05">
+                </div>
+                <div class="col-12">
+                  <label for="comida" class="form-label small">Alimentação por pessoa (R$)</label>
+                  <input id="comida" type="number" class="form-control form-control-sm" value="50" min="0" step="5">
+                </div>
+              </div>
+              <p class="small text-secondary mt-2 mb-0">Valores de referência para a estimativa. Ajuste para a sua realidade.</p>
+            </details>
+            <div id="erro-form" class="alert alert-warning py-2 small" hidden></div>
+            <button type="submit" class="btn btn-destaque w-100 btn-lg">Montar roteiro</button>
+          </form>
+        </div>
+
+        <div class="col-lg-8">
+          <div id="resultado" aria-live="polite">
+            <div class="estado-vazio">
+              <i class="bi bi-signpost-2" aria-hidden="true"></i>
+              <p class="fw-bold mb-1">Seu roteiro aparece aqui</p>
+              <p class="small text-secondary mb-0">Preencha ao lado e clique em “Montar roteiro”.</p>
+            </div>
+          </div>
+          <div id="mapa-roteiro" class="mapa mapa-roteiro mt-3" hidden role="img" aria-label="Mapa do roteiro escolhido"></div>
+          <p class="aviso-fonte mt-3 mb-0"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>Distâncias e tempos de estrada são estimativas a partir da localização dos destinos; o trajeto real pode variar. Entradas, pedágios e estacionamento não estão incluídos no custo. Confira horários de funcionamento antes de sair.</p>
+        </div>
+      </div>
+    </div>

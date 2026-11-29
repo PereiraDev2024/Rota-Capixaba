@@ -1,0 +1,9 @@
+[
+  { "id": "vitoria", "nome": "Vitória", "lat": -20.31889, "lon": -40.33778 },
+  { "id": "vila-velha", "nome": "Vila Velha", "lat": -20.33000, "lon": -40.29194 },
+  { "id": "serra", "nome": "Serra", "lat": -20.12889, "lon": -40.30778 },
+  { "id": "cariacica", "nome": "Cariacica", "lat": -20.26389, "lon": -40.42000 },
+  { "id": "guarapari", "nome": "Guarapari", "lat": -20.65778, "lon": -40.51083 },
+  { "id": "domingos-martins", "nome": "Domingos Martins", "lat": -20.36278, "lon": -40.65889 },
+  { "id": "linhares", "nome": "Linhares", "lat": -19.39083, "lon": -40.07194 }
+]

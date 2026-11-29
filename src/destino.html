@@ -1,0 +1,51 @@
+    <section class="capa-foto" style="--foto: url('{{D_FOTO}}')">
+      <div class="container capa-foto-conteudo">
+        <p class="capa-local"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> {{D_MUNICIPIO}} · {{D_REGIAO}}</p>
+        <h1>{{D_NOME}}</h1>
+        <p class="lead">{{D_RESUMO}}</p>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          <a class="btn btn-destaque btn-lg" href="/roteiro/?incluir={{D_ID}}"><i class="bi bi-magic me-1" aria-hidden="true"></i>Montar roteiro com este destino</a>
+          <a class="btn btn-vidro btn-lg" href="#mapa-destino"><i class="bi bi-map me-1" aria-hidden="true"></i>Ver no mapa</a>
+        </div>
+      </div>
+      <p class="credito-foto">{{D_CREDITO}}</p>
+    </section>
+
+    <div class="container py-5">
+      <div class="row g-5">
+        <article class="col-lg-8 texto">
+          <div class="d-flex flex-wrap gap-2 mb-3">{{D_TAGS}}</div>
+          <p class="texto-abertura">{{D_PARAGRAFO1}}</p>
+          <h2>Como é o passeio</h2>
+          <p>{{D_PARAGRAFO2}}</p>
+
+          {{ANUNCIO}}
+
+          <h2>Dicas para o dia</h2>
+          <ul class="lista-dicas">{{D_DICAS}}</ul>
+
+          <h2>Antes de ir</h2>
+          <p>Horários, valores e regras de visitação mudam. Confira em {{D_FONTE}} antes de sair.</p>
+          <p class="aviso-fonte">Informação geral, atualizada em {{ATUALIZADO}}. Não substitui a consulta à fonte oficial.</p>
+
+          <h2 id="mapa-destino">Localização</h2>
+          <div id="mapa-pequeno" class="mapa mapa-pequeno" data-lat="{{D_LAT}}" data-lon="{{D_LON}}" data-nome="{{D_NOME}}" role="img" aria-label="Mapa com a localização de {{D_NOME}}"></div>
+        </article>
+
+        <aside class="col-lg-4">
+          <div class="painel-lateral">
+            <dl class="mb-0">
+              <dt><i class="bi bi-pin-map me-2" aria-hidden="true"></i>Município</dt><dd>{{D_MUNICIPIO}}</dd>
+              <dt><i class="bi bi-compass me-2" aria-hidden="true"></i>Região</dt><dd>{{D_REGIAO}}</dd>
+              <dt><i class="bi bi-hourglass-split me-2" aria-hidden="true"></i>Tempo sugerido no local</dt><dd>{{D_DURACAO}}</dd>
+              <dt><i class="bi bi-patch-check me-2" aria-hidden="true"></i>Onde conferir regras</dt><dd>{{D_FONTE}}</dd>
+            </dl>
+            <a class="btn btn-destaque w-100 mt-3" href="/roteiro/?incluir={{D_ID}}">Montar roteiro</a>
+          </div>
+          <div class="painel-lateral mt-4">
+            <p class="fw-bold mb-2">Perto daqui</p>
+            <ul class="list-unstyled mb-0 lista-perto">{{D_VIZINHOS}}</ul>
+          </div>
+        </aside>
+      </div>
+    </div>

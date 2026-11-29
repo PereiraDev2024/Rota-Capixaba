@@ -1,0 +1,310 @@
+[
+  {
+    "id": "convento-da-penha",
+    "nome": "Convento da Penha",
+    "titulo": "Convento da Penha, em Vila Velha",
+    "municipio": "Vila Velha",
+    "regiao": "Grande Vitória",
+    "tipos": ["historia", "mirante"],
+    "lat": -20.32944, "lon": -40.28722,
+    "duracaoMin": 90,
+    "resumo": "Santuário do século XVI no alto de um morro, com vista para a baía de Vitória e a Terceira Ponte.",
+    "descricao": "Convento da Penha, em Vila Velha: história, vista da baía de Vitória e dicas para visitar um dos santuários mais antigos do Brasil.",
+    "paragrafos": [
+      "O Convento da Penha fica no alto de um morro em Vila Velha e é um dos santuários mais antigos do Brasil, fundado no século XVI pelo frade franciscano Pedro Palácios. Além do valor histórico e religioso, o lugar oferece uma das vistas mais conhecidas da Grande Vitória: a baía, a Terceira Ponte e a orla.",
+      "A visita é curta e combina bem com outros pontos de Vila Velha, como a Praia da Costa, ou do centro de Vitória no mesmo dia. Na época da Festa da Penha, o movimento de fiéis e visitantes é bem maior."
+    ],
+    "dicas": [
+      "Vá com roupas adequadas a um espaço religioso.",
+      "O fim da tarde costuma render as melhores fotos da baía.",
+      "Em datas religiosas importantes, chegue cedo ou escolha outro dia.",
+      "Combine com a Praia da Costa, que fica perto."
+    ],
+    "fonte": { "nome": "canais oficiais do santuário", "url": "" },
+    "foto": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Convento_da_Penha_e_Terceira_Ponte_com_Mar_e_Vit%C3%B3ria_ao_fundo.jpg/1280px-Convento_da_Penha_e_Terceira_Ponte_com_Mar_e_Vit%C3%B3ria_ao_fundo.jpg",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Convento_da_Penha_e_Terceira_Ponte_com_Mar_e_Vit%C3%B3ria_ao_fundo.jpg",
+      "autor": "Tavelini", "licenca": "CC BY-SA 4.0", "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  },
+  {
+    "id": "praia-da-costa",
+    "nome": "Praia da Costa",
+    "titulo": "Praia da Costa, em Vila Velha",
+    "municipio": "Vila Velha",
+    "regiao": "Grande Vitória",
+    "tipos": ["praia"],
+    "lat": -20.33731, "lon": -40.28118, "coordAprox": true,
+    "duracaoMin": 150,
+    "resumo": "A principal praia urbana de Vila Velha, com calçadão, quiosques e o Convento da Penha ao fundo.",
+    "descricao": "Praia da Costa, em Vila Velha: praia urbana com calçadão e estrutura, perto do Convento da Penha. Dicas para aproveitar o dia.",
+    "paragrafos": [
+      "A Praia da Costa é a praia urbana mais conhecida de Vila Velha. A orla tem calçadão para caminhar ou pedalar, quiosques e restaurantes, e o Convento da Penha aparece no alto do morro, ao fundo.",
+      "É uma boa escolha para quem quer praia sem pegar estrada: fica a poucos minutos de Vitória e combina com uma subida ao Convento da Penha no mesmo dia."
+    ],
+    "dicas": [
+      "Chegue cedo nos fins de semana de sol: estacionar perto da orla fica difícil.",
+      "Observe as bandeiras e a sinalização do salva-vidas antes de entrar no mar.",
+      "Leve protetor solar e água; a sombra é pouca na faixa de areia.",
+      "O calçadão é plano e bom para caminhar no fim da tarde."
+    ],
+    "fonte": { "nome": "Prefeitura de Vila Velha", "url": "" },
+    "foto": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Praia_da_Costa%2C_Vila_Velha_ES.JPG/1280px-Praia_da_Costa%2C_Vila_Velha_ES.JPG",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Praia_da_Costa,_Vila_Velha_ES.JPG",
+      "autor": "HVL", "licenca": "CC BY 4.0", "licencaUrl": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  },
+  {
+    "id": "palacio-anchieta",
+    "nome": "Palácio Anchieta e Centro Histórico",
+    "titulo": "Palácio Anchieta e o Centro Histórico de Vitória",
+    "municipio": "Vitória",
+    "regiao": "Grande Vitória",
+    "tipos": ["historia", "cidade"],
+    "lat": -20.32139, "lon": -40.33972,
+    "duracaoMin": 120,
+    "resumo": "Sede do governo do estado em um prédio histórico, no coração do centro antigo de Vitória.",
+    "descricao": "Palácio Anchieta e o Centro Histórico de Vitória: prédios antigos, escadarias e igrejas no centro da capital capixaba. Dicas de visita.",
+    "paragrafos": [
+      "O Palácio Anchieta é a sede do governo do Espírito Santo e ocupa o lugar do antigo colégio e igreja dos jesuítas, ligados à origem da cidade. O prédio fica no Centro de Vitória, cercado por ruas e escadarias antigas.",
+      "Um passeio a pé pelo centro histórico reúne o palácio, igrejas, praças e casarões. É um roteiro de poucas horas, bom para combinar com o Convento da Penha ou com a orla."
+    ],
+    "dicas": [
+      "Use tênis confortável: o centro tem ladeiras e escadarias.",
+      "Prefira visitar durante o dia, em dias úteis ou sábados, quando o centro tem mais movimento.",
+      "Confira se o palácio está aberto à visitação na data do passeio.",
+      "Termine o roteiro com um almoço capixaba na região."
+    ],
+    "fonte": { "nome": "Governo do Estado do Espírito Santo", "url": "https://www.es.gov.br/" },
+    "foto": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/Pal%C3%A1cio_Anchieta_Vit%C3%B3ria_Esp%C3%ADrito_Santo_2019-4649.jpg/1280px-Pal%C3%A1cio_Anchieta_Vit%C3%B3ria_Esp%C3%ADrito_Santo_2019-4649.jpg",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Pal%C3%A1cio_Anchieta_Vit%C3%B3ria_Esp%C3%ADrito_Santo_2019-4649.jpg",
+      "autor": "Paul R. Burley", "licenca": "CC BY-SA 4.0", "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  },
+  {
+    "id": "paulo-cesar-vinha",
+    "nome": "Parque Paulo César Vinha",
+    "titulo": "Parque Estadual Paulo César Vinha, em Guarapari",
+    "municipio": "Guarapari",
+    "regiao": "Litoral sul",
+    "tipos": ["natureza", "praia", "trilha"],
+    "lat": -20.5875, "lon": -40.41056,
+    "duracaoMin": 180,
+    "resumo": "Restinga, lagoas de águas escuras e praias preservadas a menos de uma hora da Grande Vitória.",
+    "descricao": "Parque Estadual Paulo César Vinha, em Guarapari: lagoas, restinga e praias preservadas no litoral sul do Espírito Santo, com dicas e regras.",
+    "paragrafos": [
+      "O Parque Estadual Paulo César Vinha fica em Guarapari e é administrado pelo IEMA. Ele protege uma área de restinga, a vegetação que cresce sobre a areia perto do mar, além de praias mais preservadas e lagoas como a de Caraís, de águas escuras.",
+      "É uma boa opção para quem quer natureza sem pegar muita estrada a partir da Grande Vitória. O passeio pode incluir trilhas curtas, observação de aves e tempo na praia."
+    ],
+    "dicas": [
+      "Leve água e protetor solar: há pouca sombra nas trilhas de restinga.",
+      "Use repelente perto das lagoas.",
+      "Não deixe lixo e não leve plantas ou animais do parque.",
+      "Combine com uma praia de Guarapari no mesmo dia."
+    ],
+    "fonte": { "nome": "IEMA: parques estaduais", "url": "https://iema.es.gov.br/visiteosparquesestaduais" },
+    "foto": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Lagoa_de_Cara%C3%ADs.jpg/1280px-Lagoa_de_Cara%C3%ADs.jpg",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Lagoa_de_Cara%C3%ADs.jpg",
+      "autor": "Leonardo Merçon", "licenca": "CC BY-SA 4.0", "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  },
+  {
+    "id": "praia-do-morro",
+    "nome": "Praia do Morro",
+    "titulo": "Praia do Morro, em Guarapari",
+    "municipio": "Guarapari",
+    "regiao": "Litoral sul",
+    "tipos": ["praia"],
+    "lat": -20.648, "lon": -40.490, "coordAprox": true,
+    "duracaoMin": 180,
+    "resumo": "Uma das praias mais procuradas de Guarapari, extensa e com orla movimentada.",
+    "descricao": "Praia do Morro, em Guarapari: uma das praias mais movimentadas do litoral sul do Espírito Santo. O que esperar e dicas para o dia.",
+    "paragrafos": [
+      "A Praia do Morro é uma das praias mais procuradas de Guarapari, cidade conhecida no estado como destino de verão. A faixa de areia é longa e a orla tem quiosques, restaurantes e prédios residenciais.",
+      "Para quem sai da Grande Vitória, Guarapari fica a uma distância que permite um bate-volta tranquilo. Dá para combinar com o Parque Paulo César Vinha, no caminho."
+    ],
+    "dicas": [
+      "No verão e nos feriados, a cidade fica cheia: saia cedo.",
+      "Respeite a sinalização do salva-vidas.",
+      "Leve guarda-sol ou procure um quiosque com sombra.",
+      "Combine com o Parque Paulo César Vinha, que fica no caminho."
+    ],
+    "fonte": { "nome": "Prefeitura de Guarapari", "url": "" },
+    "foto": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Praia_do_Morro_2026.jpg/1280px-Praia_do_Morro_2026.jpg",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Praia_do_Morro_2026.jpg",
+      "autor": "Gustavo de Azevedo", "licenca": "CC BY 4.0", "licencaUrl": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  },
+  {
+    "id": "pedra-azul",
+    "nome": "Pedra Azul",
+    "titulo": "Pedra Azul, em Domingos Martins",
+    "municipio": "Domingos Martins",
+    "regiao": "Montanhas",
+    "tipos": ["natureza", "montanha", "trilha", "gastronomia"],
+    "lat": -20.41306, "lon": -41.02306,
+    "duracaoMin": 240,
+    "resumo": "O cartão-postal das montanhas capixabas, com clima frio, trilhas e boa gastronomia.",
+    "descricao": "Pedra Azul, em Domingos Martins: o que esperar do passeio às montanhas capixabas, dicas para o dia e onde conferir as regras do parque estadual.",
+    "paragrafos": [
+      "Pedra Azul fica nas montanhas do Espírito Santo. A formação rochosa que dá nome à região está dentro do Parque Estadual da Pedra Azul, administrado pelo IEMA. A cor da pedra parece mudar ao longo do dia, conforme a luz, e por isso vale observar a paisagem em horários diferentes.",
+      "O passeio combina natureza, ar mais frio que o do litoral e a estrutura de turismo da região, com restaurantes, cafés e pousadas. Algumas trilhas do parque podem ter regras próprias de acesso ou agendamento."
+    ],
+    "dicas": [
+      "Leve agasalho: nas montanhas a temperatura cai rápido no fim da tarde.",
+      "Use calçado fechado se for fazer trilha.",
+      "Conte a estrada de ida e de volta no planejamento.",
+      "No inverno e em feriados, a região recebe mais visitantes: saia cedo."
+    ],
+    "fonte": { "nome": "IEMA: parques estaduais", "url": "https://iema.es.gov.br/visiteosparquesestaduais" },
+    "foto": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Pedra_Azul_Milky_Way.jpg/1280px-Pedra_Azul_Milky_Way.jpg",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Pedra_Azul_Milky_Way.jpg",
+      "autor": "EduardoMSNeves", "licenca": "CC BY-SA 4.0", "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  },
+  {
+    "id": "domingos-martins",
+    "nome": "Centro de Domingos Martins",
+    "titulo": "Centro de Domingos Martins, nas montanhas capixabas",
+    "municipio": "Domingos Martins",
+    "regiao": "Montanhas",
+    "tipos": ["cidade", "gastronomia", "montanha"],
+    "lat": -20.36278, "lon": -40.65889,
+    "duracaoMin": 150,
+    "resumo": "Cidade serrana de colonização alemã, com clima ameno, arquitetura típica e boa comida.",
+    "descricao": "Centro de Domingos Martins: cidade de colonização alemã nas montanhas do Espírito Santo, com arquitetura, gastronomia e clima de serra.",
+    "paragrafos": [
+      "Domingos Martins é uma cidade das montanhas capixabas marcada pela colonização alemã, que aparece na arquitetura, nas festas e na comida. O centro é compacto e agradável para caminhar.",
+      "Fica relativamente perto da Grande Vitória pela BR-262 e combina bem com Pedra Azul no mesmo dia, para quem quer juntar cidade e natureza."
+    ],
+    "dicas": [
+      "Leve agasalho, principalmente no inverno.",
+      "Os fins de semana de inverno e as festas da cidade atraem muita gente.",
+      "Reserve tempo para almoçar ou tomar um café na região.",
+      "Combine com Pedra Azul, que fica na mesma região."
+    ],
+    "fonte": { "nome": "Prefeitura de Domingos Martins", "url": "" },
+    "foto": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Domingos_Martins_%2850909100878%29.jpg/1280px-Domingos_Martins_%2850909100878%29.jpg",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Domingos_Martins_(50909100878).jpg",
+      "autor": "Rômulo Gama Ferreira", "licenca": "CC BY 2.0", "licencaUrl": "https://creativecommons.org/licenses/by/2.0/"
+    }
+  },
+  {
+    "id": "forno-grande",
+    "nome": "Parque do Forno Grande",
+    "titulo": "Parque Estadual do Forno Grande, em Castelo",
+    "municipio": "Castelo",
+    "regiao": "Montanhas",
+    "tipos": ["natureza", "montanha", "trilha"],
+    "lat": -20.54139, "lon": -41.12139,
+    "duracaoMin": 240,
+    "resumo": "Pico rochoso, mata de altitude e trilhas no sul das montanhas capixabas.",
+    "descricao": "Parque Estadual do Forno Grande, em Castelo: pico, trilhas e mata de altitude nas montanhas do Espírito Santo. Dicas e onde conferir as regras.",
+    "paragrafos": [
+      "O Parque Estadual do Forno Grande fica em Castelo, nas montanhas do sul do estado, e é administrado pelo IEMA. O destaque é o pico do Forno Grande, que costuma aparecer entre nuvens, cercado de mata de altitude.",
+      "O parque é procurado por quem gosta de trilha e de clima frio. A visita pede um dia inteiro para quem sai da Grande Vitória, por causa da estrada."
+    ],
+    "dicas": [
+      "Saia cedo: a neblina costuma aumentar ao longo do dia.",
+      "Leve agasalho e capa de chuva.",
+      "Use calçado com boa aderência; trilhas de montanha escorregam.",
+      "Confira se a trilha que você quer fazer exige agendamento."
+    ],
+    "fonte": { "nome": "IEMA: parques estaduais", "url": "https://iema.es.gov.br/visiteosparquesestaduais" },
+    "foto": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Pico_do_Forno_Grande_Castelo%2C_Esp%C3%ADrito_Santo.jpg/1280px-Pico_do_Forno_Grande_Castelo%2C_Esp%C3%ADrito_Santo.jpg",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Pico_do_Forno_Grande_Castelo%2C_Esp%C3%ADrito_Santo.jpg",
+      "autor": "Germano (Ger01)", "licenca": "CC BY-SA 4.0", "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  },
+  {
+    "id": "cachoeira-da-fumaca",
+    "nome": "Cachoeira da Fumaça",
+    "titulo": "Cachoeira da Fumaça, em Alegre",
+    "municipio": "Alegre",
+    "regiao": "Sul",
+    "tipos": ["natureza", "cachoeira"],
+    "lat": -20.60972, "lon": -41.60722,
+    "duracaoMin": 150,
+    "resumo": "Uma queda d'água alta no sul do estado, cujo vapor deu nome ao lugar.",
+    "descricao": "Cachoeira da Fumaça, em Alegre: o que esperar do parque estadual no sul do Espírito Santo, dicas de segurança e onde conferir as regras.",
+    "paragrafos": [
+      "A Cachoeira da Fumaça fica no Parque Estadual da Cachoeira da Fumaça, entre os municípios de Alegre e Ibitirama, no sul do Espírito Santo. O parque é administrado pelo IEMA. O nome vem da névoa que a água forma ao bater nas pedras.",
+      "O atrativo principal é a própria cachoeira, vista de mirantes e trilhas. Para quem sai da Grande Vitória o deslocamento é longo; o passeio rende mais para quem já está no sul do estado."
+    ],
+    "dicas": [
+      "Respeite as áreas sinalizadas: pedras molhadas escorregam.",
+      "Evite se aproximar da queda em dias de chuva forte.",
+      "Leve lanche e água; a região é afastada.",
+      "Use calçado com boa aderência."
+    ],
+    "fonte": { "nome": "IEMA: parques estaduais", "url": "https://iema.es.gov.br/visiteosparquesestaduais" },
+    "foto": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Smoke_Waterfall.jpg/1280px-Smoke_Waterfall.jpg",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Smoke_Waterfall.jpg",
+      "autor": "Caiosiqueirart", "licenca": "CC BY-SA 4.0", "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  },
+  {
+    "id": "santa-teresa",
+    "nome": "Santa Teresa",
+    "titulo": "Santa Teresa, nas montanhas capixabas",
+    "municipio": "Santa Teresa",
+    "regiao": "Montanhas",
+    "tipos": ["cidade", "natureza", "gastronomia", "montanha"],
+    "lat": -19.93583, "lon": -40.60000,
+    "duracaoMin": 180,
+    "resumo": "Cidade serrana de colonização italiana, cercada de Mata Atlântica e conhecida pelos beija-flores.",
+    "descricao": "Santa Teresa, no Espírito Santo: cidade serrana de colonização italiana, com natureza, clima ameno e gastronomia. Dicas para o passeio.",
+    "paragrafos": [
+      "Santa Teresa é uma cidade das montanhas capixabas marcada pela imigração italiana, presente na arquitetura, nos vinhos e na comida. A região é cercada por Mata Atlântica e é conhecida pela variedade de beija-flores.",
+      "O passeio combina centro da cidade, natureza e gastronomia. Para quem sai da Grande Vitória, dá para ir e voltar no mesmo dia."
+    ],
+    "dicas": [
+      "Leve agasalho: o clima é mais fresco que o do litoral.",
+      "Reserve tempo para almoçar com calma.",
+      "Leve binóculo ou câmera para observar aves.",
+      "Em feriados prolongados, saia cedo para evitar trânsito na serra."
+    ],
+    "fonte": { "nome": "Prefeitura de Santa Teresa", "url": "" },
+    "foto": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/Santa_Teresa-ES_%2850898272912%29.jpg/1280px-Santa_Teresa-ES_%2850898272912%29.jpg",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Santa_Teresa-ES_(50898272912).jpg",
+      "autor": "Rômulo Gama Ferreira", "licenca": "CC BY 2.0", "licencaUrl": "https://creativecommons.org/licenses/by/2.0/"
+    }
+  },
+  {
+    "id": "itaunas",
+    "nome": "Itaúnas",
+    "titulo": "Itaúnas, em Conceição da Barra",
+    "municipio": "Conceição da Barra",
+    "regiao": "Litoral norte",
+    "tipos": ["natureza", "praia", "cultura"],
+    "lat": -18.42111, "lon": -39.70917,
+    "duracaoMin": 240,
+    "resumo": "Dunas, rio e praia no extremo norte do litoral capixaba, com uma vila conhecida pelo forró.",
+    "descricao": "Itaúnas, em Conceição da Barra: dunas, rio e praia no parque estadual do litoral norte do Espírito Santo, com dicas para o passeio.",
+    "paragrafos": [
+      "Itaúnas é uma vila de Conceição da Barra, no litoral norte do Espírito Santo, perto da divisa com a Bahia. A paisagem de dunas, rio e praia faz parte do Parque Estadual de Itaúnas, administrado pelo IEMA. As dunas chegaram a cobrir a vila antiga, que precisou ser reconstruída em outro lugar.",
+      "A vila também é conhecida pelo forró, que movimenta as noites. Para quem sai da Grande Vitória, Itaúnas fica longe para um bate-volta: faz mais sentido para quem já está no norte do estado."
+    ],
+    "dicas": [
+      "Nas dunas o sol e a areia esquentam: leve água, chapéu e protetor solar.",
+      "Evite as dunas nas horas mais quentes do dia.",
+      "Respeite as áreas sinalizadas do parque.",
+      "Se ficar para a noite, combine o retorno com antecedência."
+    ],
+    "fonte": { "nome": "IEMA: parques estaduais", "url": "https://iema.es.gov.br/visiteosparquesestaduais" },
+    "foto": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/Dunas_de_Ita%C3%BAnas_ES.jpg/1280px-Dunas_de_Ita%C3%BAnas_ES.jpg",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Dunas_de_Ita%C3%BAnas_ES.jpg",
+      "autor": "Lemoris", "licenca": "CC BY-SA 4.0", "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  }
+]

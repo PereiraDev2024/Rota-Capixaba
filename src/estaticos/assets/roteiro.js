@@ -1,0 +1,278 @@
+// Montador de roteiro: monta até 3 opções de passeio de um dia que cabem no tempo e no orçamento.
+// Tudo roda no navegador, a partir de /assets/dados.json.
+(function () {
+  var form = document.getElementById("form-roteiro");
+  var saidaResultado = document.getElementById("resultado");
+  var elMapa = document.getElementById("mapa-roteiro");
+  var erro = document.getElementById("erro-form");
+  if (!form) return;
+
+  // Parâmetros da estimativa (iguais para todos os roteiros)
+  var FATOR_ESTRADA = 1.3;   // a estrada é mais longa que a linha reta entre dois pontos
+  var VELOCIDADE_KMH = 55;   // média considerando cidade e rodovia
+  var MIN_FIXOS_TRECHO = 5;  // estacionar, entrar e sair do carro
+  var MARGEM_MIN = 15;       // folga depois de cada visita
+  var MAX_PARADAS = 3;
+
+  var dados = null, mapa = null, camada = null, opcoesAtuais = [];
+  var incluir = new URLSearchParams(location.search).get("incluir");
+
+  fetch("/assets/dados.json").then(function (r) { return r.json(); }).then(function (d) {
+    dados = d;
+    if (incluir) {
+      var alvo = dados.destinos.find(function (x) { return x.id === incluir; });
+      if (alvo) {
+        var aviso = document.createElement("div");
+        aviso.className = "alert alert-success py-2 small d-flex justify-content-between align-items-center";
+        aviso.innerHTML = '<span><i class="bi bi-pin-angle-fill me-1"></i>Incluindo <strong>' + esc(alvo.nome) + "</strong></span>" +
+          '<button type="button" class="btn-close btn-sm" aria-label="Não incluir"></button>';
+        aviso.querySelector("button").addEventListener("click", function () { incluir = null; aviso.remove(); });
+        form.insertBefore(aviso, form.firstChild);
+        // Partida mais próxima do destino escolhido, para já sugerir algo que caiba
+        var maisPerto = dados.partidas.slice().sort(function (a, b) { return km(a, alvo) - km(b, alvo); })[0];
+        document.getElementById("partida").value = maisPerto.id;
+      } else {
+        incluir = null;
+      }
+    }
+  });
+
+  function esc(t) {
+    return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
+  }
+  function km(a, b) {
+    var R = 6371, rad = Math.PI / 180;
+    var dLat = (b.lat - a.lat) * rad, dLon = (b.lon - a.lon) * rad;
+    var h = Math.pow(Math.sin(dLat / 2), 2) + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.pow(Math.sin(dLon / 2), 2);
+    return 2 * R * Math.asin(Math.sqrt(h)) * FATOR_ESTRADA;
+  }
+  function minutosEstrada(distancia) { return Math.ceil(distancia / VELOCIDADE_KMH * 60) + MIN_FIXOS_TRECHO; }
+  function hora(min) {
+    var m = ((Math.round(min) % 1440) + 1440) % 1440;
+    return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+  }
+  function duracao(min) {
+    var h = Math.floor(min / 60), m = Math.round(min % 60);
+    return h ? h + "h" + (m ? String(m).padStart(2, "0") : "") : m + " min";
+  }
+  function reais(v) { return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); }
+
+  function lerEntrada() {
+    var v = function (id) { return document.getElementById(id).value; };
+    var e = {
+      partida: dados.partidas.find(function (p) { return p.id === v("partida"); }),
+      saida: v("saida"),
+      horas: parseFloat(v("horas")),
+      orcamento: parseFloat(v("orcamento")),
+      pessoas: parseInt(v("pessoas"), 10),
+      consumo: parseFloat(v("consumo")),
+      litro: parseFloat(v("litro")),
+      comida: parseFloat(v("comida")),
+      prefs: Array.prototype.map.call(form.querySelectorAll('input[name="pref"]:checked'), function (c) { return c.value; }),
+    };
+    var problemas = [];
+    if (!/^\d{2}:\d{2}$/.test(e.saida)) problemas.push("Informe o horário de saída.");
+    if (!(e.horas >= 2 && e.horas <= 16)) problemas.push("O tempo disponível deve ficar entre 2 e 16 horas.");
+    if (!(e.orcamento >= 0)) problemas.push("O orçamento não pode ser negativo.");
+    if (!(e.pessoas >= 1 && e.pessoas <= 8)) problemas.push("O número de pessoas deve ficar entre 1 e 8.");
+    if (!(e.consumo > 0) || !(e.litro > 0) || !(e.comida >= 0)) problemas.push("Confira os custos de referência.");
+    e.problemas = problemas;
+    var partes = e.saida.split(":");
+    e.saidaMin = parseInt(partes[0], 10) * 60 + parseInt(partes[1], 10);
+    return e;
+  }
+
+  // Calcula um roteiro para uma ordem específica de destinos
+  function simular(ordem, e) {
+    var t = e.saidaMin, distanciaTotal = 0, paradas = [], anterior = e.partida, visita = 0, estrada = 0;
+    ordem.forEach(function (d) {
+      var dist = km(anterior, d), min = minutosEstrada(dist);
+      distanciaTotal += dist; estrada += min; t += min;
+      paradas.push({ destino: d, chegada: t, saida: t + d.duracaoMin, km: dist, minEstrada: min });
+      visita += d.duracaoMin;
+      t += d.duracaoMin + MARGEM_MIN;
+      anterior = d;
+    });
+    var distVolta = km(anterior, e.partida), minVolta = minutosEstrada(distVolta);
+    distanciaTotal += distVolta; estrada += minVolta;
+    var retorno = t + minVolta;
+    var combustivel = distanciaTotal / e.consumo * e.litro;
+    var alimentacao = e.comida * e.pessoas;
+    return {
+      ordem: ordem, paradas: paradas, retorno: retorno, totalMin: retorno - e.saidaMin,
+      km: distanciaTotal, minVolta: minVolta, kmVolta: distVolta,
+      estrada: estrada, visita: visita,
+      combustivel: combustivel, alimentacao: alimentacao, custo: combustivel + alimentacao,
+    };
+  }
+
+  function permutacoes(lista, tamanho) {
+    if (tamanho === 1) return lista.map(function (x) { return [x]; });
+    var saida = [];
+    lista.forEach(function (x, i) {
+      var resto = lista.slice(0, i).concat(lista.slice(i + 1));
+      permutacoes(resto, tamanho - 1).forEach(function (p) { saida.push([x].concat(p)); });
+    });
+    return saida;
+  }
+
+  function montar(e) {
+    var limite = e.horas * 60;
+    var candidatos = dados.destinos.filter(function (d) {
+      if (d.id === incluir) return true;
+      return !e.prefs.length || d.tipos.some(function (t) { return e.prefs.indexOf(t) !== -1; });
+    });
+    var melhoresPorConjunto = {};
+    for (var n = 1; n <= MAX_PARADAS; n++) {
+      permutacoes(candidatos, Math.min(n, candidatos.length)).forEach(function (ordem) {
+        if (ordem.length !== n) return;
+        if (incluir && !ordem.some(function (d) { return d.id === incluir; })) return;
+        var r = simular(ordem, e);
+        if (r.totalMin > limite || r.custo > e.orcamento) return;
+        var chave = ordem.map(function (d) { return d.id; }).sort().join("|");
+        var atual = melhoresPorConjunto[chave];
+        if (!atual || r.totalMin < atual.totalMin) melhoresPorConjunto[chave] = r;
+      });
+    }
+    var viaveis = Object.keys(melhoresPorConjunto).map(function (k) {
+      var r = melhoresPorConjunto[k];
+      var cobertas = {};
+      r.ordem.forEach(function (d) { d.tipos.forEach(function (t) { if (e.prefs.indexOf(t) !== -1) cobertas[t] = true; }); });
+      r.prefsAtendidas = Object.keys(cobertas).length;
+      r.aproveitamento = r.visita / r.totalMin;
+      r.ids = k.split("|");
+      return r;
+    });
+    viaveis.sort(function (a, b) {
+      return (b.ordem.length - a.ordem.length) || (b.prefsAtendidas - a.prefsAtendidas) ||
+        (b.aproveitamento - a.aproveitamento) || (a.totalMin - b.totalMin);
+    });
+    // Escolhe até 3 opções variadas: evita repetir um roteiro contido em outro já escolhido
+    var escolhidos = [];
+    viaveis.forEach(function (r) {
+      if (escolhidos.length >= 3) return;
+      var repetido = escolhidos.some(function (x) { return r.ids.every(function (id) { return x.ids.indexOf(id) !== -1; }); });
+      if (!repetido) escolhidos.push(r);
+    });
+    // Por que alguns destinos ficaram de fora
+    var usados = {};
+    escolhidos.forEach(function (r) { r.ids.forEach(function (id) { usados[id] = true; }); });
+    var fora = candidatos.filter(function (d) { return !usados[d.id]; }).map(function (d) {
+      var sozinho = simular([d], e);
+      var motivo;
+      if (sozinho.totalMin > limite) {
+        motivo = "Não cabe no tempo: só a ida, a visita e a volta levam " + duracao(sozinho.totalMin) + ".";
+      } else if (sozinho.custo > e.orcamento) {
+        motivo = "Passa do orçamento: sozinho já custaria cerca de " + reais(sozinho.custo) + ".";
+      } else {
+        motivo = "Cabe no seu dia, mas não entrou nas melhores combinações.";
+      }
+      return { destino: d, motivo: motivo, cabe: sozinho.totalMin <= limite && sozinho.custo <= e.orcamento };
+    });
+    return { opcoes: escolhidos, fora: fora };
+  }
+
+  function linkGoogleMaps(r, e) {
+    var p = function (x) { return x.lat + "," + x.lon; };
+    var url = "https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=" + p(e.partida) + "&destination=" + p(e.partida);
+    url += "&waypoints=" + r.ordem.map(p).join("%7C");
+    return url;
+  }
+
+  function renderizar(res, e) {
+    opcoesAtuais = res.opcoes;
+    if (!res.opcoes.length) {
+      saidaResultado.innerHTML =
+        '<div class="estado-vazio"><i class="bi bi-emoji-neutral"></i><p class="fw-bold mb-1">Nenhum roteiro coube no seu dia</p>' +
+        '<p class="small text-secondary mb-0">Tente aumentar o tempo ou o orçamento, sair de outra cidade ou tirar alguma preferência.</p></div>' +
+        renderizarFora(res.fora);
+      elMapa.hidden = true;
+      return;
+    }
+    var html = '<p class="text-secondary small mb-2">' + res.opcoes.length + (res.opcoes.length === 1 ? " roteiro encontrado" : " roteiros encontrados") +
+      " saindo de " + esc(e.partida.nome) + " às " + esc(e.saida) + ".</p>";
+    html += '<div class="opcoes" role="tablist">';
+    res.opcoes.forEach(function (r, i) {
+      html += '<article class="opcao' + (i === 0 ? " ativa" : "") + '" data-indice="' + i + '">' +
+        '<header class="opcao-topo">' +
+        '<span class="opcao-num">Opção ' + (i + 1) + "</span>" +
+        "<h2>" + r.ordem.map(function (d) { return esc(d.nome); }).join(" <i class=\"bi bi-arrow-right-short\"></i> ") + "</h2>" +
+        '<div class="opcao-numeros">' +
+        '<span><i class="bi bi-clock"></i> ' + duracao(r.totalMin) + "</span>" +
+        '<span><i class="bi bi-cash-coin"></i> ' + reais(r.custo) + "</span>" +
+        '<span><i class="bi bi-car-front"></i> ' + Math.round(r.km) + " km</span>" +
+        '<span><i class="bi bi-house-door"></i> volta às ' + hora(r.retorno) + "</span>" +
+        "</div></header>" +
+        '<ol class="linha-tempo">' +
+        '<li><span class="lt-hora">' + hora(e.saidaMin) + '</span><span class="lt-texto">Saída de ' + esc(e.partida.nome) + "</span></li>";
+      r.paradas.forEach(function (p) {
+        html += '<li class="lt-trecho"><span class="lt-hora"></span><span class="lt-texto"><i class="bi bi-car-front"></i> ' +
+          duracao(p.minEstrada) + " de estrada · " + Math.round(p.km) + " km</span></li>" +
+          '<li class="lt-parada"><span class="lt-hora">' + hora(p.chegada) + '</span><span class="lt-texto"><a href="/destinos/' + p.destino.id + '/">' +
+          esc(p.destino.nome) + "</a> <span class=\"text-secondary\">· " + duracao(p.destino.duracaoMin) + " no local</span></span></li>";
+      });
+      html += '<li class="lt-trecho"><span class="lt-hora"></span><span class="lt-texto"><i class="bi bi-car-front"></i> ' +
+        duracao(r.minVolta) + " de estrada · " + Math.round(r.kmVolta) + " km</span></li>" +
+        '<li><span class="lt-hora">' + hora(r.retorno) + '</span><span class="lt-texto">Chegada em ' + esc(e.partida.nome) + "</span></li></ol>" +
+        '<div class="opcao-custos"><span>Combustível: ' + reais(r.combustivel) + "</span><span>Alimentação: " + reais(r.alimentacao) +
+        "</span><span>Por pessoa: " + reais(r.custo / e.pessoas) + "</span></div>" +
+        '<div class="d-flex flex-wrap gap-2 mt-3">' +
+        '<button type="button" class="btn btn-sm btn-outline-success ver-mapa" data-indice="' + i + '"><i class="bi bi-map"></i> Ver no mapa</button>' +
+        '<a class="btn btn-sm btn-destaque" target="_blank" rel="noopener" href="' + linkGoogleMaps(r, e) + '"><i class="bi bi-google"></i> Abrir no Google Maps</a>' +
+        "</div></article>";
+    });
+    html += "</div>" + renderizarFora(res.fora);
+    saidaResultado.innerHTML = html;
+    desenharMapa(res.opcoes[0], e);
+
+    saidaResultado.querySelectorAll(".ver-mapa").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var i = parseInt(b.dataset.indice, 10);
+        saidaResultado.querySelectorAll(".opcao").forEach(function (o) { o.classList.toggle("ativa", o.dataset.indice === String(i)); });
+        desenharMapa(opcoesAtuais[i], e);
+        elMapa.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    });
+  }
+
+  function renderizarFora(fora) {
+    if (!fora.length) return "";
+    return '<details class="fora mt-3"><summary>Por que alguns destinos ficaram de fora (' + fora.length + ")</summary><ul>" +
+      fora.map(function (f) {
+        return "<li><strong>" + esc(f.destino.nome) + ":</strong> " + esc(f.motivo) +
+          (f.cabe ? ' <a href="/roteiro/?incluir=' + f.destino.id + '">Montar com ele</a>' : "") + "</li>";
+      }).join("") + "</ul></details>";
+  }
+
+  function desenharMapa(r, e) {
+    elMapa.hidden = false;
+    if (!window.L) return;
+    if (!mapa) mapa = RCMapa.criar(elMapa);
+    if (camada) mapa.removeLayer(camada);
+    camada = L.layerGroup().addTo(mapa);
+    var pontos = [[e.partida.lat, e.partida.lon]];
+    L.marker([e.partida.lat, e.partida.lon], { icon: RCMapa.icone('<i class="bi bi-house-door-fill"></i>', "pino-casa") })
+      .bindPopup("Saída: " + esc(e.partida.nome)).addTo(camada);
+    r.ordem.forEach(function (d, i) {
+      pontos.push([d.lat, d.lon]);
+      L.marker([d.lat, d.lon], { icon: RCMapa.icone(String(i + 1)) }).bindPopup("<strong>" + (i + 1) + ". " + esc(d.nome) + "</strong>").addTo(camada);
+    });
+    pontos.push([e.partida.lat, e.partida.lon]);
+    L.polyline(pontos, { color: "#0e6b62", weight: 4, opacity: 0.8, dashArray: "8 8" }).addTo(camada);
+    setTimeout(function () { mapa.invalidateSize(); mapa.fitBounds(L.latLngBounds(pontos).pad(0.2)); }, 50);
+  }
+
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    if (!dados) return;
+    var e = lerEntrada();
+    if (e.problemas.length) {
+      erro.innerHTML = e.problemas.map(esc).join("<br>");
+      erro.hidden = false;
+      return;
+    }
+    erro.hidden = true;
+    renderizar(montar(e), e);
+    if (window.innerWidth < 992) saidaResultado.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+})();

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{TITULO_COMPLETO}}</title>
+  <meta name="description" content="{{DESCRICAO}}">
+  <link rel="canonical" href="{{URL}}">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="{{OG_TIPO}}">
+  <meta property="og:site_name" content="{{NOME_SITE}}">
+  <meta property="og:title" content="{{TITULO}}">
+  <meta property="og:description" content="{{DESCRICAO}}">
+  <meta property="og:url" content="{{URL}}">
+  <meta property="og:image" content="{{IMAGEM}}">
+  <meta property="og:locale" content="pt_BR">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0b4f48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+{{EXTRA_HEAD}}
+  <link rel="stylesheet" href="/assets/estilo.css">
+{{ADSENSE_HEAD}}
+  <script type="application/ld+json">{{JSONLD}}</script>
+</head>
+<body>
+  <a class="visually-hidden-focusable" href="#conteudo">Pular para o conteúdo</a>
+  <header class="topo sticky-top">
+    <nav class="navbar navbar-expand-lg">
+      <div class="container">
+        <a class="navbar-brand marca" href="/"><span class="marca-icone"><i class="bi bi-compass" aria-hidden="true"></i></span>{{NOME_SITE}}</a>
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Abrir menu">
+          <i class="bi bi-list fs-2" aria-hidden="true"></i>
+        </button>
+        <div class="collapse navbar-collapse" id="menu">
+          <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+            <li class="nav-item"><a class="nav-link" href="/destinos/">Destinos</a></li>
+            <li class="nav-item"><a class="nav-link" href="/mapa/">Mapa</a></li>
+            <li class="nav-item"><a class="nav-link" href="/guias/">Guias</a></li>
+            <li class="nav-item"><a class="nav-link" href="/sobre/">Sobre</a></li>
+            <li class="nav-item ms-lg-2"><a class="btn btn-destaque" href="/roteiro/"><i class="bi bi-magic me-1" aria-hidden="true"></i>Monte seu roteiro</a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main id="conteudo">
+{{CONTEUDO}}
+  </main>
+
+  <footer class="rodape mt-5">
+    <div class="container py-5">
+      <div class="row g-4">
+        <div class="col-lg-5">
+          <p class="marca text-white mb-2"><span class="marca-icone"><i class="bi bi-compass" aria-hidden="true"></i></span>{{NOME_SITE}}</p>
+          <p class="small mb-0">Destinos, mapa e um montador de roteiros para passeios de um dia no Espírito Santo. As informações são gerais: confira horários, preços e regras nas fontes oficiais antes de sair.</p>
+        </div>
+        <div class="col-6 col-lg-3 small">
+          <p class="fw-bold text-white mb-2">Explorar</p>
+          <ul class="list-unstyled mb-0">
+            <li><a href="/destinos/">Destinos</a></li>
+            <li><a href="/mapa/">Mapa</a></li>
+            <li><a href="/roteiro/">Monte seu roteiro</a></li>
+            <li><a href="/guias/">Guias</a></li>
+          </ul>
+        </div>
+        <div class="col-6 col-lg-4 small">
+          <p class="fw-bold text-white mb-2">Institucional</p>
+          <ul class="list-unstyled mb-0">
+            <li><a href="/sobre/">Sobre</a></li>
+            <li><a href="/contato/">Contato</a></li>
+            <li><a href="/privacidade/">Privacidade</a></li>
+            <li><a href="/creditos/">Créditos das fotos</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="small mb-0 mt-4 pt-3 border-top border-secondary-subtle">© {{ANO}} {{NOME_SITE}} · Fotos via Wikimedia Commons, com crédito aos autores · Mapas © colaboradores do OpenStreetMap</p>
+    </div>
+  </footer>
+
+  <div id="aviso-cookies" class="aviso-cookies shadow" hidden>
+    <p class="mb-2 small">Usamos cookies, inclusive de parceiros de publicidade como o Google, para exibir anúncios e entender o uso do site. Saiba mais na <a href="/privacidade/">política de privacidade</a>.</p>
+    <button type="button" class="btn btn-sm btn-light" id="aviso-cookies-ok">Entendi</button>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{{EXTRA_SCRIPTS}}
+  <script src="/assets/site.js"></script>
+</body>
+</html>

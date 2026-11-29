@@ -1,0 +1,45 @@
+<!--meta
+{
+  "tipo": "pagina",
+  "titulo": "Destinos no Espírito Santo",
+  "descricao": "Praias, montanhas, parques estaduais e cidades históricas do Espírito Santo, com fotos, busca por nome e filtros por região e tipo de passeio.",
+  "migalhas": [],
+  "anuncio": true,
+  "scripts": ["filtros"]
+}
+-->
+    <section class="cabecalho-pagina">
+      <div class="container">
+        <h1>Destinos no Espírito Santo</h1>
+        <p class="lead mb-4">Das montanhas ao litoral, lugares que cabem em um passeio de um dia.</p>
+        <div class="busca-filtros">
+          <div class="busca-campo">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <label for="busca" class="visually-hidden">Buscar destino</label>
+            <input id="busca" type="search" placeholder="Buscar por nome ou cidade..." autocomplete="off">
+          </div>
+          <div class="grupo-chips" aria-label="Filtrar por região">
+            <span class="grupo-rotulo">Região</span>
+            {{FILTRO_REGIOES}}
+          </div>
+          <div class="grupo-chips" aria-label="Filtrar por tipo de passeio">
+            <span class="grupo-rotulo">Tipo</span>
+            {{FILTRO_TIPOS}}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="container py-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <p class="mb-0 text-secondary" id="contador" aria-live="polite">{{TOTAL_DESTINOS}} destinos</p>
+        <button type="button" class="btn btn-link btn-sm" id="limpar-filtros" hidden>Limpar filtros</button>
+      </div>
+      {{CARTOES_DESTINOS}}
+      <div id="sem-resultado" class="text-center py-5" hidden>
+        <i class="bi bi-emoji-frown fs-1 text-secondary" aria-hidden="true"></i>
+        <p class="mt-2 mb-0">Nenhum destino encontrado com esses filtros.</p>
+      </div>
+      {{ANUNCIO}}
+      <p class="aviso-fonte mt-4 mb-0">As descrições são gerais. Antes de sair, confira horários, valores e regras de visitação na fonte oficial indicada em cada destino.</p>
+    </section>
