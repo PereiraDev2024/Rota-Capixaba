@@ -55,13 +55,15 @@ Escreva textos próprios e use fotos com licença que permita o uso (as atuais s
 
 Tudo roda no navegador, com regras simples e explicadas na página:
 
-- distância de estrada estimada em 1,3 vez a distância em linha reta;
-- velocidade média de 55 km/h, mais 5 minutos por trecho para estacionar;
+- distâncias e tempos de carro vêm de `src/dados/rotas.json`, calculado pelas estradas reais do OpenStreetMap (roteador OSRM), sem trânsito;
+- o tempo em cada lugar é o `duracaoMin` de cada destino, uma sugestão;
 - 15 minutos de folga depois de cada visita;
 - custo = combustível (distância total ÷ consumo × preço do litro) + alimentação por pessoa;
 - entradas, pedágios e estacionamento não entram na conta, e o site avisa isso.
 
-São estimativas para planejar; o trajeto real pode variar.
+Quando um destino fica de fora, o site mostra a conta completa (ida + tempo no local + folga + volta, ou combustível + alimentação).
+
+**Ao adicionar destinos ou cidades de saída**, rode `node atualizar-rotas.mjs` para recalcular a tabela de estradas (uma única consulta ao serviço público do OpenStreetMap) e depois `node build.mjs`. Se algum trecho faltar, o montador usa uma estimativa pela distância em linha reta.
 
 ## O que já está pronto para SEO
 

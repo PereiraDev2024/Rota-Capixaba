@@ -7,11 +7,11 @@
   var erro = document.getElementById("erro-form");
   if (!form) return;
 
-  // Parâmetros da estimativa (iguais para todos os roteiros)
-  var FATOR_ESTRADA = 1.3;   // a estrada é mais longa que a linha reta entre dois pontos
-  var VELOCIDADE_KMH = 55;   // média considerando cidade e rodovia
-  var MIN_FIXOS_TRECHO = 5;  // estacionar, entrar e sair do carro
-  var MARGEM_MIN = 15;       // folga depois de cada visita
+  // Distâncias e tempos de estrada vêm de src/dados/rotas.json (estradas reais do OpenStreetMap,
+  // calculadas com OSRM, sem trânsito). Só se faltar algum trecho usamos a estimativa abaixo.
+  var FATOR_ESTRADA = 1.3;   // estimativa de reserva: a estrada é mais longa que a linha reta
+  var VELOCIDADE_KMH = 55;   // estimativa de reserva: média entre cidade e rodovia
+  var MARGEM_MIN = 15;       // folga depois de cada visita (estacionar, fotos, banheiro)
   var MAX_PARADAS = 3;
 
   var dados = null, mapa = null, camada = null, opcoesAtuais = [];
@@ -19,6 +19,8 @@
 
   fetch("/assets/dados.json").then(function (r) { return r.json(); }).then(function (d) {
     dados = d;
+    dados.partidas.forEach(function (p) { p.chave = "p:" + p.id; });
+    dados.destinos.forEach(function (x) { x.chave = "d:" + x.id; });
     if (incluir) {
       var alvo = dados.destinos.find(function (x) { return x.id === incluir; });
       if (alvo) {
@@ -29,7 +31,7 @@
         aviso.querySelector("button").addEventListener("click", function () { incluir = null; aviso.remove(); });
         form.insertBefore(aviso, form.firstChild);
         // Partida mais próxima do destino escolhido, para já sugerir algo que caiba
-        var maisPerto = dados.partidas.slice().sort(function (a, b) { return km(a, alvo) - km(b, alvo); })[0];
+        var maisPerto = dados.partidas.slice().sort(function (a, b) { return trecho(a, alvo).min - trecho(b, alvo).min; })[0];
         document.getElementById("partida").value = maisPerto.id;
       } else {
         incluir = null;
@@ -40,13 +42,16 @@
   function esc(t) {
     return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
   }
-  function km(a, b) {
+  // Distância (km) e tempo (min) de carro entre dois pontos
+  function trecho(a, b) {
+    var r = dados.rotas, i = r.pontos.indexOf(a.chave), j = r.pontos.indexOf(b.chave);
+    if (i >= 0 && j >= 0 && r.km[i][j] != null && r.min[i][j] != null) return { km: r.km[i][j], min: r.min[i][j], real: true };
     var R = 6371, rad = Math.PI / 180;
     var dLat = (b.lat - a.lat) * rad, dLon = (b.lon - a.lon) * rad;
     var h = Math.pow(Math.sin(dLat / 2), 2) + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.pow(Math.sin(dLon / 2), 2);
-    return 2 * R * Math.asin(Math.sqrt(h)) * FATOR_ESTRADA;
+    var dist = 2 * R * Math.asin(Math.sqrt(h)) * FATOR_ESTRADA;
+    return { km: dist, min: Math.ceil(dist / VELOCIDADE_KMH * 60), real: false };
   }
-  function minutosEstrada(distancia) { return Math.ceil(distancia / VELOCIDADE_KMH * 60) + MIN_FIXOS_TRECHO; }
   function hora(min) {
     var m = ((Math.round(min) % 1440) + 1440) % 1440;
     return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
@@ -86,14 +91,14 @@
   function simular(ordem, e) {
     var t = e.saidaMin, distanciaTotal = 0, paradas = [], anterior = e.partida, visita = 0, estrada = 0;
     ordem.forEach(function (d) {
-      var dist = km(anterior, d), min = minutosEstrada(dist);
+      var tr = trecho(anterior, d), dist = tr.km, min = tr.min;
       distanciaTotal += dist; estrada += min; t += min;
       paradas.push({ destino: d, chegada: t, saida: t + d.duracaoMin, km: dist, minEstrada: min });
       visita += d.duracaoMin;
       t += d.duracaoMin + MARGEM_MIN;
       anterior = d;
     });
-    var distVolta = km(anterior, e.partida), minVolta = minutosEstrada(distVolta);
+    var volta = trecho(anterior, e.partida), distVolta = volta.km, minVolta = volta.min;
     distanciaTotal += distVolta; estrada += minVolta;
     var retorno = t + minVolta;
     var combustivel = distanciaTotal / e.consumo * e.litro;
@@ -159,11 +164,15 @@
     escolhidos.forEach(function (r) { r.ids.forEach(function (id) { usados[id] = true; }); });
     var fora = candidatos.filter(function (d) { return !usados[d.id]; }).map(function (d) {
       var sozinho = simular([d], e);
+      var ida = sozinho.paradas[0].minEstrada;
       var motivo;
       if (sozinho.totalMin > limite) {
-        motivo = "Não cabe no tempo: só a ida, a visita e a volta levam " + duracao(sozinho.totalMin) + ".";
+        motivo = "Não cabe nas " + duracao(limite) + " que você informou: " + duracao(ida) + " de ida + " +
+          duracao(d.duracaoMin) + " no local (tempo sugerido) + " + MARGEM_MIN + " min de folga + " +
+          duracao(sozinho.minVolta) + " de volta = " + duracao(sozinho.totalMin) + ".";
       } else if (sozinho.custo > e.orcamento) {
-        motivo = "Passa do orçamento: sozinho já custaria cerca de " + reais(sozinho.custo) + ".";
+        motivo = "Passa do orçamento de " + reais(e.orcamento) + ": combustível " + reais(sozinho.combustivel) +
+          " + alimentação " + reais(sozinho.alimentacao) + " = " + reais(sozinho.custo) + ".";
       } else {
         motivo = "Cabe no seu dia, mas não entrou nas melhores combinações.";
       }

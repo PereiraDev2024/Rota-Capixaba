@@ -13,6 +13,11 @@ const layout = readFileSync(join(SRC, "layout.html"), "utf8");
 const modeloDestino = readFileSync(join(SRC, "destino.html"), "utf8");
 const destinos = JSON.parse(readFileSync(join(SRC, "dados", "destinos.json"), "utf8"));
 const partidas = JSON.parse(readFileSync(join(SRC, "dados", "partidas.json"), "utf8"));
+const rotas = JSON.parse(readFileSync(join(SRC, "dados", "rotas.json"), "utf8"));
+const kmEstrada = (chaveA, chaveB) => {
+  const a = rotas.pontos.indexOf(chaveA), b = rotas.pontos.indexOf(chaveB);
+  return a >= 0 && b >= 0 ? rotas.km[a][b] : null;
+};
 
 export const TIPOS = {
   natureza: "Natureza", praia: "Praia", historia: "História", mirante: "Mirante", cidade: "Cidade",
@@ -53,10 +58,10 @@ for (const d of destinos) {
     : esc(d.fonte.nome);
   const vizinhos = destinos
     .filter((o) => o.id !== d.id)
-    .map((o) => ({ o, km: distanciaKm(d, o) }))
+    .map((o) => ({ o, km: kmEstrada("d:" + d.id, "d:" + o.id) ?? distanciaKm(d, o) * 1.3 }))
     .sort((a, b) => a.km - b.km)
     .slice(0, 3)
-    .map(({ o, km }) => `<li><a href="/destinos/${o.id}/">${esc(o.nome)}</a> <span class="text-secondary small">· cerca de ${Math.round(km * 1.3)} km</span></li>`)
+    .map(({ o, km }) => `<li><a href="/destinos/${o.id}/">${esc(o.nome)}</a> <span class="text-secondary small">· ${Math.round(km)} km de carro</span></li>`)
     .join("");
   const corpo = modeloDestino
     .replaceAll("{{D_NOME}}", esc(d.nome))
@@ -250,6 +255,7 @@ for (const arq of arquivos(join(SRC, "estaticos"))) {
 const dadosPublicos = {
   tipos: TIPOS,
   partidas,
+  rotas,
   destinos: destinos.map((d) => ({
     id: d.id, nome: d.nome, municipio: d.municipio, regiao: d.regiao, tipos: d.tipos,
     lat: d.lat, lon: d.lon, duracaoMin: d.duracaoMin, resumo: d.resumo, foto: miniatura(d.foto.url), fotoGrande: d.foto.url,
