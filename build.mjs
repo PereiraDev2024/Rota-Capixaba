@@ -14,6 +14,8 @@ const dominio = cfg.dominio.replace(/\/$/, "");
 const layout = readFileSync(join(SRC, "layout.html"), "utf8");
 const modeloDestino = readFileSync(join(SRC, "destino.html"), "utf8");
 const destinos = JSON.parse(readFileSync(join(SRC, "dados", "destinos.json"), "utf8"));
+const horarios = JSON.parse(readFileSync(join(SRC, "dados", "horarios.json"), "utf8"));
+const recomendacoes = JSON.parse(readFileSync(join(SRC, "dados", "recomendacoes.json"), "utf8"));
 const partidas = JSON.parse(readFileSync(join(SRC, "dados", "partidas.json"), "utf8"));
 const rotas = JSON.parse(readFileSync(join(SRC, "dados", "rotas.json"), "utf8"));
 const errosValidacao = [];
@@ -37,6 +39,14 @@ for (const d of destinos) {
   exigir(Number.isFinite(d.duracaoMin) && d.duracaoMin > 0, `Destino ${d.id}: duracaoMin invÃ¡lida.`);
   exigir(d.foto && /^https:\/\//.test(d.foto.url || "") && d.foto.pagina && d.foto.autor && d.foto.licenca && d.foto.licencaUrl, `Destino ${d.id}: dados de foto/crÃ©dito incompletos.`);
   exigir(d.fonte && d.fonte.nome && Array.isArray(d.paragrafos) && d.paragrafos.length && Array.isArray(d.dicas), `Destino ${d.id}: fonte, parÃ¡grafos ou dicas incompletos.`);
+}
+exigir(Array.isArray(recomendacoes), "recomendacoes.json: esperado uma lista.");
+const idsRecomendacao = new Set();
+for (const r of recomendacoes) {
+  exigir(/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(r.id || "") && !idsRecomendacao.has(r.id), `Recomendação com id inválido ou duplicado: ${r.id || "(vazio)"}.`);
+  idsRecomendacao.add(r.id);
+  exigir(r.destinoId && idsDestino.has(r.destinoId) && r.categoria && r.plataforma && r.nome && r.descricao && r.imagem?.src && r.imagem?.alt && r.fonte?.url && /^https:\/\//.test(r.fonte.url), `Recomendação ${r.id}: campos obrigatórios/fonte inválidos.`);
+  exigir(r.modo === "demonstracao" && r.urlComercial === "", `Recomendação ${r.id}: demonstração não pode conter URL comercial.`);
 }
 const idsPartida = new Set();
 for (const p of partidas) {
@@ -91,12 +101,25 @@ for (const p of paginas) {
   exigir(!p.publicado || (/^\d{4}-\d{2}-\d{2}$/.test(p.publicado) && !Number.isNaN(Date.parse(p.publicado))), `PÃ¡gina ${p.caminho}: data publicado invÃ¡lida.`);
   exigir(!p.atualizado || (/^\d{4}-\d{2}-\d{2}$/.test(p.atualizado) && !Number.isNaN(Date.parse(p.atualizado))), `PÃ¡gina ${p.caminho}: data atualizado invÃ¡lida.`);
   exigir(!caminhos.has(p.caminho), `Caminho duplicado: ${p.caminho}.`); caminhos.add(p.caminho);
-  exigir((p.scripts || []).every((s) => ["leaflet", "destino", "filtros", "mapa", "roteiro"].includes(s)), `PÃ¡gina ${p.caminho}: script desconhecido.`);
+  exigir((p.scripts || []).every((s) => ["leaflet", "destino", "filtros", "mapa", "roteiro", "horarios"].includes(s)), `PÃ¡gina ${p.caminho}: script desconhecido.`);
 }
 for (const d of destinos) {
   const caminho = `/destinos/${d.id}/`;
   exigir(!caminhos.has(caminho), `Caminho de destino duplicado: ${caminho}.`);
   caminhos.add(caminho);
+  exigir(Boolean(horarios[d.id]) && ["confirmada", "nao_confirmada"].includes(horarios[d.id].situacao), `Horários ausentes ou inválidos para ${d.id}.`);
+}
+exigir(Object.keys(horarios).length === destinos.length, "horarios.json deve ter um registro para cada destino.");
+for (const [id, h] of Object.entries(horarios)) {
+  const faixasValidas = (lista) => Array.isArray(lista) && lista.every((f) => Array.isArray(f) && f.length === 2 && Number.isInteger(f[0]) && Number.isInteger(f[1]) && f[0] >= 0 && f[1] <= 1440 && f[0] < f[1]);
+  exigir(Boolean(h.fonte?.url && /^https:\/\//.test(h.fonte.url) && h.fonte.nome), `Horários de ${id}: fonte HTTPS identificável obrigatória.`);
+  exigir(/^\d{4}-\d{2}-\d{2}$/.test(h.verificadoEm || "") && !Number.isNaN(Date.parse(h.verificadoEm)), `Horários de ${id}: verificadoEm inválido.`);
+  exigir(Object.entries(h.dias || {}).every(([dia, faixas]) => /^[0-6]$/.test(dia) && faixasValidas(faixas)), `Horários de ${id}: grade semanal inválida.`);
+  exigir((h.entradas === undefined || (Array.isArray(h.entradas) && h.entradas.length > 0 && h.entradas.every((n, i, a) => Number.isInteger(n) && n >= 0 && n < 1440 && (!i || n > a[i - 1])))), `Horários de ${id}: horários de entrada inválidos.`);
+  exigir((h.feriados === undefined || faixasValidas(h.feriados)) && (h.fechamentos || []).every((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)), `Horários de ${id}: feriados ou fechamentos inválidos.`);
+  exigir((h.feriadosLocais || []).every((f) => /^\d{2}-\d{2}$/.test(f.mesDia) && f.fonte?.url && f.verificadoEm), `Horários de ${id}: feriado municipal sem fonte ou formato válido.`);
+  exigir(Object.entries(h.excecoes || {}).every(([data, ex]) => /^\d{4}-\d{2}-\d{2}$/.test(data) && (ex.fechado === true || (faixasValidas(ex.faixas) && ex.faixas.length > 0)) && (ex.entradas === undefined || (Array.isArray(ex.entradas) && ex.entradas.every((n, i, a) => Number.isInteger(n) && n >= 0 && n < 1440 && (!i || n > a[i - 1]))))), `Horários de ${id}: exceção de data inválida.`);
+  exigir((h.temporadas || []).every((s) => /^\d{4}-\d{2}-\d{2}$/.test(s.inicio) && /^\d{4}-\d{2}-\d{2}$/.test(s.fim) && Object.entries(s.dias || {}).every(([dia, faixas]) => /^[0-6]$/.test(dia) && faixasValidas(faixas)) && (s.entradas === undefined || (Array.isArray(s.entradas) && s.entradas.every((n, i, a) => Number.isInteger(n) && n >= 0 && n < 1440 && (!i || n > a[i - 1]))))), `Horários de ${id}: temporada inválida.`);
 }
 if (errosValidacao.length) throw new Error("Falha na validaÃ§Ã£o de pÃ¡ginas:\n- " + errosValidacao.join("\n- "));
 
@@ -128,11 +151,28 @@ for (const d of destinos) {
     .replaceAll("{{D_DURACAO}}", horas(d.duracaoMin))
     .replaceAll("{{D_FONTE}}", fonte)
     .replaceAll("{{D_VIZINHOS}}", vizinhos)
+    .replaceAll("{{RECOMENDACAO_EXPERIENCIA}}", recomendacoes.filter((r) => r.destinoId === d.id).map((r) => {
+      const fatos = r.informacoes.map((f) => `<li>${esc(f)}</li>`).join("");
+      return `<section class="recomendacao-experiencia" aria-labelledby="recomendacao-${esc(r.id)}"><div class="recomendacao-imagem"><img src="${esc(r.imagem.src)}" alt="${esc(r.imagem.alt)}" width="720" height="420" loading="lazy"></div><div class="recomendacao-conteudo"><span class="rotulo-demonstracao">Demonstração acadêmica · sem parceria comercial</span><h2 id="recomendacao-${esc(r.id)}">${esc(r.nome)}</h2><p class="mb-2">${esc(r.descricao)}</p><p class="small text-secondary mb-2">Exemplo de plataforma: <strong>${esc(r.plataforma)}</strong> · ${esc(r.categoria)}</p><ul class="recomendacao-fatos">${fatos}</ul><p class="small text-secondary">Dados consultados na <a href="${esc(r.fonte.url)}" rel="noopener noreferrer">página pública da experiência</a>. Disponibilidade e detalhes podem mudar.</p><button class="btn btn-destaque" type="button" data-demo-afiliado="${esc(r.id)}">Simular indicação</button></div><dialog class="modal-demonstracao" aria-labelledby="dialog-titulo-${esc(r.id)}"><div class="modal-demonstracao-cabecalho"><h2 id="dialog-titulo-${esc(r.id)}">Demonstração de afiliados</h2><button type="button" class="btn-fechar-demo" data-fechar-demo aria-label="Fechar mensagem">×</button></div><p>Esta é uma demonstração do modelo de afiliados do Rota Capixaba.</p><p>Em uma versão comercial, você seria direcionado à plataforma responsável pela experiência através de um link de afiliado. Caso uma reserva qualificada fosse realizada, o Rota Capixaba poderia receber uma comissão.</p><p class="mb-0">Nesta versão acadêmica, nenhuma reserva, venda ou comissão é realizada.</p></dialog></section>`;
+    }).join(""))
+    .replaceAll("{{D_HORARIO}}", (() => {
+      const h = horarios[d.id], dias = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+      const formatarFaixas = (faixas) => faixas.map(([a, b]) => `${String(Math.floor(a / 60)).padStart(2, "0")}:${String(a % 60).padStart(2, "0")}–${String(Math.floor(b / 60)).padStart(2, "0")}:${String(b % 60).padStart(2, "0")}`).join(" e ");
+      const linhas = Object.entries(h.dias).map(([dia, faixas]) => `${dias[Number(dia)]}: ${formatarFaixas(faixas)}`).join("; ");
+      const temporada = (h.temporadas || []).map((s) => {
+        const grade = Object.entries(s.dias || {}).map(([dia, faixas]) => `${dias[Number(dia)]}: ${formatarFaixas(faixas)}`).join("; ");
+        const inicioBR = s.inicio.split("-").reverse().join("/"), fimBR = s.fim.split("-").reverse().join("/");
+        return `<p><strong>Horário especial (${esc(inicioBR)} a ${esc(fimBR)}):</strong> ${esc(grade)}.</p><p class="small text-secondary mb-1">${esc(s.restricoes || "")}</p><p class="small mb-2">Fonte: <a href="${esc(s.fonte.url)}" rel="noopener">${esc(s.fonte.nome)}</a> · conferido em ${esc(s.verificadoEm)}</p>`;
+      }).join("");
+      const fonte = `<p class="small mb-0">Fonte do horário regular: <a href="${esc(h.fonte.url)}" rel="noopener">${esc(h.fonte.nome)}</a> · conferido em ${esc(h.verificadoEm)}</p>`;
+      const feriadosLocais = (h.feriadosLocais || []).map((f) => `<p class="small mb-1">Feriado municipal (${esc(f.mesDia.split("-").reverse().join("/"))}): ${esc(f.nome)}. <a href="${esc(f.fonte.url)}" rel="noopener">Calendário oficial</a> · conferido em ${esc(f.verificadoEm)}</p>`).join("");
+      return `<p>${h.situacao === "confirmada" ? `Horário regular: ${esc(linhas)}` : "Horário não confirmado."}</p>${temporada}<p class="small text-secondary mb-1">${esc(h.restricoes || "")}</p>${feriadosLocais}${fonte}`;
+    })())
     .replaceAll("{{D_LAT}}", String(d.lat))
     .replaceAll("{{D_LON}}", String(d.lon));
   paginas.push({
     tipo: "destino", titulo: d.titulo, descricao: d.descricao, caminho: `/destinos/${d.id}/`,
-    migalhas: [["Destinos", "/destinos/"]], anuncio: true, scripts: ["leaflet", "destino"], destino: d,
+    migalhas: [["Destinos", "/destinos/"]], anuncio: true, scripts: ["leaflet", "destino", "horarios", ...(recomendacoes.some((r) => r.destinoId === d.id) ? ["demonstracao-afiliados"] : [])], destino: d,
     imagem: d.foto.url, corpo,
   });
 }
@@ -211,7 +251,9 @@ const SCRIPTS = {
   destino: { corpo: `  <script src="/assets/destino.js"></script>` },
   filtros: { corpo: `  <script src="/assets/filtros.js"></script>` },
   mapa: { corpo: `  <script src="/assets/mapa.js"></script>` },
+  horarios: { corpo: `  <script src="/assets/regras-horarios.js"></script>` },
   roteiro: { corpo: `  <script src="/assets/roteiro.js"></script>` },
+  "demonstracao-afiliados": { corpo: `  <script src="/assets/demonstracao-afiliados.js"></script>` },
 };
 
 function migalhas(p) {
@@ -320,7 +362,7 @@ const dadosPublicos = {
   rotas,
   destinos: destinos.map((d) => ({
     id: d.id, nome: d.nome, municipio: d.municipio, regiao: d.regiao, tipos: d.tipos,
-    lat: d.lat, lon: d.lon, duracaoMin: d.duracaoMin, resumo: d.resumo, foto: miniatura(d.foto.url), fotoGrande: d.foto.url,
+    lat: d.lat, lon: d.lon, duracaoMin: d.duracaoMin, resumo: d.resumo, foto: miniatura(d.foto.url), fotoGrande: d.foto.url, horario: horarios[d.id],
   })),
 };
 writeFileSync(join(STAGING, "assets", "dados.json"), JSON.stringify(dadosPublicos));

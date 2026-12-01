@@ -26,8 +26,11 @@
           <ul class="lista-dicas">{{D_DICAS}}</ul>
 
           <h2>Antes de ir</h2>
+          <div class="horario-visita"><h3 class="h5">Funcionamento</h3>{{D_HORARIO}}</div>
           <p>Horários, valores e regras de visitação mudam. Confira em {{D_FONTE}} antes de sair.</p>
           <p class="aviso-fonte">Informação geral, atualizada em {{ATUALIZADO}}. Não substitui a consulta à fonte oficial.</p>
+
+          {{RECOMENDACAO_EXPERIENCIA}}
 
           <h2 id="mapa-destino">Localização</h2>
           <div id="mapa-pequeno" class="mapa mapa-pequeno" data-lat="{{D_LAT}}" data-lon="{{D_LON}}" data-nome="{{D_NOME}}" role="img" aria-label="Mapa com a localização de {{D_NOME}}"></div>

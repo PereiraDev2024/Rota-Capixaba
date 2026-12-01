@@ -2,6 +2,8 @@
 (function () {
   var el = document.getElementById("mapa-grande");
   var lista = document.getElementById("lista-mapa");
+  var busca = document.getElementById("busca-mapa");
+  var contador = document.getElementById("contador-mapa");
   if (!el) return;
   if (!window.L || !window.RCMapa) {
     el.innerHTML = '<p class="alert alert-warning m-3">O mapa não carregou. A lista de destinos do mapa também não está disponível neste navegador.</p>';
@@ -9,6 +11,11 @@
   }
   var mapa = RCMapa.criar(el).setView([-20.0, -40.6], 7);
   var marcadores = {};
+  var regiaoAtiva = "";
+
+  function normalizar(texto) {
+    return String(texto || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  }
 
   fetch("/assets/dados.json").then(function (r) {
     if (!r.ok) throw new Error("Não foi possível carregar os destinos.");
@@ -25,11 +32,14 @@
       marcadores[d.id] = { destino: d, marcador: L.marker([d.lat, d.lon], { icon: RCMapa.icone() }).bindPopup(html, { maxWidth: 240 }) };
     });
 
-    function mostrar(regiao) {
+    function mostrar() {
+      var termo = normalizar(busca ? busca.value.trim() : "");
       var visiveis = [];
       Object.keys(marcadores).forEach(function (id) {
         var m = marcadores[id];
-        var ok = !regiao || m.destino.regiao === regiao;
+        var d = m.destino;
+        var indice = normalizar([d.nome, d.municipio, d.regiao, (d.tipos || []).join(" ")].join(" "));
+        var ok = (!regiaoAtiva || d.regiao === regiaoAtiva) && (!termo || indice.indexOf(termo) !== -1);
         if (ok) { m.marcador.addTo(mapa); visiveis.push(m); } else { mapa.removeLayer(m.marcador); }
       });
       lista.innerHTML = visiveis.map(function (m) {
@@ -38,7 +48,8 @@
           '<img src="' + d.foto + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'' + d.fotoGrande + '\'">' +
           "<span><strong>" + RCMapa.esc(d.nome) + "</strong><small>" + RCMapa.esc(d.municipio) + " · " + RCMapa.esc(d.regiao) + "</small></span></button>";
       }).join("");
-      if (!visiveis.length) lista.innerHTML = '<p class="text-secondary p-3">Nenhum destino nesta região.</p>';
+      if (!visiveis.length) lista.innerHTML = '<p class="text-secondary p-3">Nenhum destino corresponde à busca e aos filtros.</p>';
+      if (contador) contador.textContent = visiveis.length === 1 ? "1 destino no mapa" : visiveis.length + " destinos no mapa";
       if (visiveis.length) {
         mapa.fitBounds(L.latLngBounds(visiveis.map(function (m) { return [m.destino.lat, m.destino.lon]; })).pad(0.25), { maxZoom: 11 });
       }
@@ -59,11 +70,17 @@
         chips.forEach(function (c) { c.classList.remove("ativo"); });
         chip.classList.add("ativo");
         chips.forEach(function (c) { c.setAttribute("aria-pressed", String(c === chip)); });
-        mostrar(chip.dataset.regiao);
+        regiaoAtiva = chip.dataset.regiao;
+        mostrar();
       });
       chip.setAttribute("aria-pressed", String(chip.classList.contains("ativo")));
     });
-    mostrar("");
+    if (busca) {
+      var q = new URLSearchParams(location.search).get("q");
+      if (q) busca.value = q;
+      busca.addEventListener("input", mostrar);
+    }
+    mostrar();
   }).catch(function () {
     lista.innerHTML = '<p class="alert alert-warning">Não foi possível carregar os destinos do mapa. Confira sua conexão e recarregue a página.</p>';
     el.setAttribute("aria-label", "Mapa indisponível: não foi possível carregar os destinos");

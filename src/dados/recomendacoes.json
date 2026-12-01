@@ -1,0 +1,26 @@
+[
+  {
+    "id": "tour-vitoria-vila-velha-demo",
+    "destinoId": "praia-da-costa",
+    "categoria": "Passeio guiado",
+    "plataforma": "Civitatis (exemplo ilustrativo)",
+    "nome": "Tour por Vitória e Vila Velha",
+    "descricao": "Uma experiência guiada que percorre pontos de Vitória e Vila Velha, incluindo trechos do centro histórico e da orla.",
+    "imagem": {
+      "src": "/assets/tour-vitoria-vila-velha.svg",
+      "alt": "Ilustração local da baía de Vitória e da conexão com Vila Velha"
+    },
+    "informacoes": [
+      "Duração publicada: entre 4 e 6 horas.",
+      "Guia em português e transporte incluído, conforme a página da experiência.",
+      "Retirada em hotel ou aeroporto depende da disponibilidade.",
+      "Comidas, bebidas e ingresso do mirante do Convento da Penha não estão incluídos."
+    ],
+    "fonte": {
+      "nome": "Civitatis — Tour por Vitória e Vila Velha",
+      "url": "https://www.civitatis.com/br/vitoria-brasil/tour-vitoria-vila-velha/"
+    },
+    "urlComercial": "",
+    "modo": "demonstracao"
+  }
+]

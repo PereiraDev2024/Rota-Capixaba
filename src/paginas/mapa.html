@@ -16,6 +16,11 @@
         </div>
         <a class="btn btn-destaque" href="/roteiro/"><i class="bi bi-magic me-1" aria-hidden="true"></i>Monte seu roteiro</a>
       </div>
+      <div class="busca-campo mb-3">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <label for="busca-mapa" class="visually-hidden">Buscar no mapa por destino, município ou tipo</label>
+        <input id="busca-mapa" type="search" placeholder="Buscar destino, município ou tipo..." autocomplete="off">
+      </div>
       <div class="grupo-chips mb-3" id="filtros-mapa" aria-label="Filtrar por região">
         <button type="button" class="chip ativo" data-regiao="" aria-pressed="true">Todas</button>
         {{FILTRO_REGIOES}}
@@ -28,4 +33,5 @@
           <div id="lista-mapa" class="lista-mapa" aria-live="polite"></div>
         </div>
       </div>
+      <p class="small text-secondary mt-2 mb-0" id="contador-mapa" aria-live="polite"></p>
     </section>

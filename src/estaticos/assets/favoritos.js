@@ -29,7 +29,7 @@
     var paginaFavoritos = location.pathname === "/favoritos/";
     if (paginaFavoritos) {
       cards.forEach(function (card) { card.hidden = ids.indexOf(card.querySelector("[data-favorito-id]").dataset.favoritoId) === -1; });
-      if (vazio) vazio.hidden = ids.length > 0;
+      if (vazio) vazio.hidden = cards.some(function (card) { return !card.hidden; });
     }
   }
   botoes.forEach(function (botao) {

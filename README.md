@@ -1,105 +1,94 @@
-# Rota Capixaba (MVP)
+# Rota Capixaba
 
-Site de turismo do Espírito Santo com montador de roteiros de um dia, mapa interativo, busca e filtros, preparado para SEO e Google AdSense. É um site estático: não tem banco de dados, login nem servidor, por isso é rápido e pode ser hospedado de graça.
+Plataforma estática para descobrir destinos no Espírito Santo e planejar passeios de um dia. O projeto usa HTML, CSS e JavaScript no navegador e um gerador em Node.js; não exige banco de dados, conta de usuário ou dependências para o build.
 
-## O que o site tem
+## Funcionalidades
 
-- **Favoritos** (`/favoritos/`): destinos salvos localmente neste navegador.
-- **Compartilhamento**: cada roteiro tem uma URL que restaura as paradas e os parâmetros usados.
+- **Destinos** (`/destinos/`): catálogo com busca sem diferença entre maiúsculas e acentos, filtros combináveis por região e tipo, e links para páginas detalhadas.
+- **Mapa** (`/mapa/`): marcadores e lista sincronizados, filtro por região e busca por destino, município ou tipo. A lista continua disponível junto ao mapa.
+- **Favoritos** (`/favoritos/`): salvos localmente no navegador. Não são sincronizados entre dispositivos.
+- **Montador de roteiros** (`/roteiro/`): compara combinações de até três paradas dentro do tempo, orçamento e horários de funcionamento confirmados para a data selecionada. Mostra alertas para horários não confirmados, motivos de exclusão, horários estimados, custos, mapa, link compartilhável e abertura no Google Maps.
+- **Data do passeio**: acompanha o link compartilhado. A linha do tempo indica quando uma estimativa ultrapassa a meia-noite e exibe a folga estimada de 15 minutos entre as visitas e o deslocamento seguinte.
+- **Páginas de destino e guias**: conteúdo HTML indexável, fotos com créditos, fonte para conferir regras e links para locais próximos.
+- **Páginas institucionais**: Sobre, Contato, Privacidade e Créditos das fotos.
 
-- **Monte seu roteiro** (`/roteiro/`): o visitante informa de onde sai, a hora, o tempo disponível, o orçamento, o número de pessoas e o que gosta. O site monta até 3 roteiros que cabem no dia, com a ordem das paradas, os horários, o custo estimado (combustível e alimentação), o trajeto no mapa e um botão para abrir a rota no Google Maps. Também explica por que alguns destinos ficaram de fora.
-- **Destinos** (`/destinos/`): cartões com foto, busca por nome e filtros por região e tipo de passeio.
-- **Página de cada destino**: foto grande, texto, dicas, onde conferir as regras, mapa e destinos próximos.
-- **Mapa** (`/mapa/`): todos os destinos no mapa, com filtro por região e lista lateral.
-- **Guias**, **Sobre**, **Contato**, **Privacidade** e **Créditos das fotos**.
+O catálogo contém 11 destinos e dois guias editoriais. Eles são mantidos em arquivos locais; não há integração automática com serviços turísticos para atualizar horários, preços ou condições de acesso.
 
-## Como rodar no computador
+## Limites importantes do montador
 
-Precisa apenas do [Node.js](https://nodejs.org/). Não há dependências para instalar.
+- Horários são referências conferidas em fontes oficiais e podem mudar. O montador aplica grades semanais, fechamentos por data, exceções e temporadas cadastradas; só recomenda visita quando todo o tempo estimado cabe numa faixa confirmada. Locais sem horário confiável permanecem possíveis no roteiro, com aviso para conferência.
+- Feriados reconhecidos pelo calendário recebem somente os horários especiais cadastrados; sem uma regra expressa, o funcionamento fica como não confirmado. O calendário municipal não é completo: registre feriados locais conhecidos em `feriadosLocais` e consulte a fonte oficial.
+- Para destinos com entradas agendadas, o montador espera pelo próximo horário publicado e inclui a espera na duração do roteiro. Ele não verifica nem reserva vagas; o visitante precisa conferir disponibilidade e agendar na fonte oficial.
+- Os tempos e as distâncias são uma referência de carro pelas estradas do OpenStreetMap, calculada pelo OSRM sem trânsito. Podem mudar por obras, trânsito, clima e condições da via.
+- Os segmentos desenhados no mapa conectam os pontos; são linhas de referência e **não o traçado das ruas**. O botão Google Maps abre a rota rodoviária para navegação.
+- O cálculo de custo considera combustível e alimentação conforme os valores editáveis do formulário. Entradas, pedágios, estacionamento, manutenção e outros gastos não estão incluídos.
+- O tempo sugerido em cada destino e a folga entre paradas são estimativas, não uma garantia de duração.
+
+## Como executar
+
+Requer Node.js. Não é necessário instalar pacotes.
 
 ```bash
-node build.mjs      # gera o site em dist/
-node servir.mjs     # abre em http://localhost:8080
+node build.mjs
+node servir.mjs
 ```
 
-Depois de alterar qualquer arquivo em `src/`, rode `node build.mjs` de novo.
+Abra `http://localhost:8080`. Para usar outra porta, defina a variável `PORT` antes de iniciar `servir.mjs`. O servidor local entrega os arquivos já gerados em `dist/`; rode o build novamente depois de alterar os arquivos de origem.
+
+Execute `node --test` para validar as regras automatizadas do montador. `node --check src/estaticos/assets/roteiro.js` verifica a sintaxe do script do montador.
 
 ## Estrutura
 
+```text
+site.config.json                 domínio, e-mail e configuração do AdSense
+build.mjs                        valida os dados e gera dist/
+atualizar-rotas.mjs              recalcula a matriz de estradas via serviço OSRM público
+servir.mjs                       servidor local para conferir dist/
+src/dados/destinos.json          destinos, coordenadas, textos, fontes e créditos das fotos
+src/dados/horarios.json          horários, exceções, restrições e fontes de funcionamento
+src/dados/partidas.json          cidades de saída do montador
+src/dados/rotas.json             distâncias e tempos entre pontos
+src/layout.html                  estrutura comum, navegação e metadados
+src/destino.html                 modelo das páginas de destino
+src/paginas/                     páginas editoriais e institucionais
+src/estaticos/assets/             CSS e JavaScript do site
 ```
-site.config.json              domínio, e-mail de contato e AdSense
-build.mjs                     gera o site em dist/
-servir.mjs                    servidor local para testar
-src/dados/destinos.json       os destinos (texto, coordenadas, foto, tipos)
-src/dados/partidas.json       cidades de saída do montador de roteiro
-src/layout.html               cabeçalho, menu, rodapé e metatags de SEO
-src/destino.html              modelo da página de cada destino
-src/paginas/                  início, listas, mapa, roteiro, guias e páginas institucionais
-src/estaticos/assets/         CSS e JavaScript (filtros, mapa, montador de roteiro)
-```
 
-## Como adicionar um destino
+## Manter o catálogo
 
-Acrescente um item em `src/dados/destinos.json`, copiando um existente. Os campos principais:
+1. Edite `src/dados/destinos.json` seguindo o formato dos demais itens. Use identificadores únicos em minúsculas e hífens, coordenadas verificadas, tipos conhecidos e uma fonte confiável.
+2. Para cada destino, revise texto, dicas e dados de foto. Inclua página de origem, autor, licença e link da licença. Mantenha um registro em `horarios.json` para cada destino; só use `confirmada` com fonte pública identificável e data de conferência.
+3. Ao adicionar ou remover destinos ou cidades de saída, execute `node atualizar-rotas.mjs` quando houver conexão com o serviço público de roteamento. Em seguida, rode `node build.mjs`.
+4. Confira as páginas em `dist/` localmente antes de publicar.
 
-- `id`: vira o endereço (`/destinos/<id>/`); use letras minúsculas e hífens.
-- `regiao`: uma de `Grande Vitória`, `Litoral sul`, `Montanhas`, `Sul`, `Litoral norte`.
-- `tipos`: entre `natureza`, `praia`, `historia`, `mirante`, `cidade`, `trilha`, `montanha`, `gastronomia`, `cachoeira`, `cultura`.
-- `lat` e `lon`: coordenadas do local.
-- `duracaoMin`: tempo sugerido no local, em minutos (usado pelo montador).
-- `paragrafos` e `dicas`: o texto da página.
-- `foto`: endereço da imagem, página de origem, autor e licença.
+O build valida campos obrigatórios, IDs repetidos, coordenadas, créditos, metadados das páginas, configurações e registros de horários. Quando faltar uma ligação na matriz rodoviária, o navegador usa uma estimativa por distância em linha reta; essa estimativa não deve ser tratada como navegação.
 
-Rode `node build.mjs`. O destino aparece sozinho na lista, nos filtros, no mapa, no montador e no `sitemap.xml`.
+## SEO, desempenho e acessibilidade
 
-Escreva textos próprios e use fotos com licença que permita o uso (as atuais são do Wikimedia Commons, com crédito na página e em `/creditos/`). Horários e preços mudam; prefira indicar a fonte oficial.
+- O build gera páginas HTML estáticas, endereços legíveis, canônicos, `sitemap.xml`, `robots.txt` e dados estruturados schema.org.
+- A busca do catálogo ignora acentos. Os controles de filtro têm estado acessível por `aria-pressed`; resultados usam regiões de anúncio para leitores de tela.
+- As imagens dos cartões são carregadas sob demanda. Bibliotecas visuais e fontes vêm de CDNs externos; mapas precisam de conexão para carregar os tiles do OpenStreetMap.
+- Antes de publicar alterações visuais, confira navegação por teclado e telas estreitas, especialmente o mapa e o formulário de roteiro.
 
-## Como o montador calcula
+## Google AdSense
 
-Tudo roda no navegador, com regras simples e explicadas na página:
+O `site.config.json` atual já contém um ID `adsenseClient`; confirme no painel do AdSense que ele pertence à conta responsável antes de publicar. `adsenseSlotConteudo` está vazio, então o projeto não gera blocos manuais. Com um cliente válido, o build inclui o script de identificação e gera `ads.txt`; anúncios automáticos podem depender das configurações feitas na conta Google.
 
-- distâncias e tempos de carro vêm de `src/dados/rotas.json`, calculado pelas estradas reais do OpenStreetMap (roteador OSRM), sem trânsito;
-- o tempo em cada lugar é o `duracaoMin` de cada destino, uma sugestão;
-- 15 minutos de folga depois de cada visita;
-- custo = combustível (distância total ÷ consumo × preço do litro) + alimentação por pessoa;
-- entradas, pedágios e estacionamento não entram na conta, e o site avisa isso.
+Antes de solicitar revisão, configure um domínio que você controla e um e-mail de contato, publique conteúdo original suficiente, confira a política de privacidade e valide no próprio AdSense a propriedade do site e o estado de `ads.txt`. A configuração atual ainda usa o domínio `rota-capixaba.pages.dev` e não tem e-mail de contato.
 
-Quando um destino fica de fora, o site mostra a conta completa (ida + tempo no local + folga + volta, ou combustível + alimentação).
+O aviso simples de armazenamento local do site não é um gerenciador de consentimento para publicidade. Se o site servir anúncios personalizados a visitantes do Espaço Econômico Europeu, Reino Unido ou Suíça, o Google exige uma CMP certificada e integrada ao TCF para esse uso. Consulte os requisitos atuais do [Google AdSense](https://support.google.com/adsense/answer/13554116?hl=pt-BR) e avalie o alcance geográfico e as configurações de anúncios antes de habilitar campanhas.
 
-**Ao adicionar destinos ou cidades de saída**, rode `node atualizar-rotas.mjs` para recalcular a tabela de estradas (uma única consulta ao serviço público do OpenStreetMap) e depois `node build.mjs`. Se algum trecho faltar, o montador usa uma estimativa pela distância em linha reta.
+## Publicar no Cloudflare Pages
 
-## O que já está pronto para SEO
+1. Envie o projeto para um repositório Git.
+2. Conecte o repositório ao Cloudflare Pages.
+3. Configure o comando de build como `node build.mjs` e a pasta de saída como `dist`.
+4. Se usar domínio próprio, atualize `dominio` em `site.config.json` para que canônicos, sitemap e links usem o endereço publicado.
 
-- Título e descrição próprios em cada página, endereços amigáveis e link canônico.
-- `sitemap.xml` e `robots.txt` gerados automaticamente.
-- Dados estruturados (schema.org): `TouristAttraction` com coordenadas, `Article` e trilha de navegação.
-- Metatags para redes sociais (Open Graph) com a foto do destino.
-- Páginas em HTML pronto (o conteúdo não depende de JavaScript para aparecer), responsivas e leves.
+## Próximos passos recomendados
 
-## Publicar de graça (Cloudflare Pages)
-
-1. Crie um repositório no GitHub e envie esta pasta.
-2. No [Cloudflare](https://dash.cloudflare.com/), vá em **Workers & Pages → Create → Pages → Connect to Git** e escolha o repositório.
-3. Configure **Build command:** `node build.mjs` e **Build output directory:** `dist`.
-4. O site fica em um endereço como `https://rota-capixaba.pages.dev`. Ajuste `dominio` em `site.config.json` para o endereço real e publique de novo.
-
-O site fica sempre no ar; não "dorme" como servidores gratuitos.
-
-## Ativar o Google AdSense
-
-1. **Domínio próprio:** o AdSense trabalha com o domínio que você controla. Registre um domínio, conecte em **Custom domains** no Cloudflare Pages e atualize `dominio`.
-2. **Conteúdo:** publique mais destinos e guias com texto original antes de pedir a análise.
-3. **E-mail de contato:** preencha `emailContato` em `site.config.json`.
-4. **Conta:** crie a conta no [AdSense](https://adsense.google.com/) (responsável com 18 anos ou mais) e adicione o site.
-5. **Verificação:** copie o ID do editor (`ca-pub-...`) para `adsenseClient`. Isso inclui o script e a metatag de verificação e gera o `ads.txt`; deixe `adsenseSlotConteudo` vazio enquanto não for instalar um bloco.
-6. Rode `node build.mjs` e publique para conectar o site à conta e solicitar a revisão. Só preencha `adsenseSlotConteudo` quando houver um bloco definido.
-7. Peça a análise no AdSense. Pode levar de dias a semanas, e a aprovação não é garantida.
-
-Os blocos manuais configurados por `adsenseSlotConteudo` aparecem só nas páginas de conteúdo (destinos e guias), nunca no montador, no mapa ou nas páginas institucionais. O script de identificação é incluído em todas as páginas; anúncios automáticos, se ativados na conta AdSense, dependem das configurações dessa conta.
-
-## Pendências
-
-- Escrever mais destinos e guias (meta: 15 a 20 páginas de conteúdo antes de pedir o AdSense).
-- Revisar os textos e conferir as informações nas fontes oficiais.
-- Preencher o e-mail de contato e o domínio.
-- As fotos são carregadas direto do Wikimedia Commons; para produção, vale baixá-las e servir do próprio site, mantendo os créditos.
+- Acrescentar destinos e guias com revisão editorial e fontes oficiais, sem publicar conteúdo raso apenas para aumentar o catálogo.
+- Rever periodicamente `src/dados/horarios.json`, em especial as restrições operacionais e exceções de feriados, que podem mudar sem aviso.
+- Completar e revisar periodicamente os calendários municipais de feriados e as exceções sazonais com fontes oficiais.
+- Revisar domínio, e-mail de contato, titularidade do ID do AdSense e necessidade de gestão de consentimento conforme a origem dos visitantes.
+- Considerar servir localmente imagens e recursos estáveis, mantendo licenças e créditos, para reduzir dependência de serviços externos.

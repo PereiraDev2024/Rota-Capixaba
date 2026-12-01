@@ -5,7 +5,7 @@
   "descricao": "Informe de onde sai, o tempo e o orçamento e receba roteiros de um dia no Espírito Santo com ordem das paradas, horários, custo estimado e mapa.",
   "migalhas": [],
   "anuncio": false,
-  "scripts": ["leaflet", "roteiro"]
+  "scripts": ["leaflet", "horarios", "roteiro"]
 }
 -->
     <section class="cabecalho-pagina">
@@ -22,6 +22,11 @@
             <div class="mb-3">
               <label for="partida" class="form-label">Saindo de</label>
               <select id="partida" class="form-select">{{OPCOES_PARTIDA}}</select>
+            </div>
+            <div class="mb-3">
+              <label for="data-passeio" class="form-label">Data do passeio</label>
+              <input id="data-passeio" type="date" class="form-control" required>
+              <div class="form-text">A data acompanha o roteiro compartilhado e é usada para conferir horários cadastrados.</div>
             </div>
             <div class="row g-2 mb-3">
               <div class="col-6">
@@ -80,7 +85,7 @@
             </div>
           </div>
           <div id="mapa-roteiro" class="mapa mapa-roteiro mt-3" hidden role="img" aria-label="Mapa do roteiro escolhido"></div>
-          <p class="aviso-fonte mt-3 mb-0"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>Distâncias e tempos de carro calculados pelas estradas do OpenStreetMap, sem trânsito: em horário de pico podem ser maiores. O tempo em cada lugar é uma sugestão. Entradas, pedágios e estacionamento não estão incluídos no custo. Confira horários de funcionamento antes de sair.</p>
+          <p class="aviso-fonte mt-3 mb-0"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>Distâncias e tempos de carro são estimativas pelas estradas do OpenStreetMap, sem trânsito. O tempo em cada lugar é uma sugestão. Para horários não confirmados, feriados e condições temporárias, consulte a fonte oficial antes de sair. Entradas, pedágios e estacionamento não estão incluídos no custo.</p>
         </div>
       </div>
     </div>

@@ -6,6 +6,9 @@
   var elMapa = document.getElementById("mapa-roteiro");
   var erro = document.getElementById("erro-form");
   if (!form) return;
+  var botaoMontar = form.querySelector('button[type="submit"]');
+  botaoMontar.disabled = true;
+  botaoMontar.textContent = "Carregando destinos...";
 
   // Distâncias e tempos de estrada vêm de src/dados/rotas.json (estradas reais do OpenStreetMap,
   // calculadas com OSRM, sem trânsito). Só se faltar algum trecho usamos a estimativa abaixo.
@@ -19,12 +22,26 @@
   var incluir = parametros.get("incluir");
   var roteiroCompartilhado = parametros.get("roteiro");
 
+  function dataHojeLocal() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function dataValida(iso) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
+    var partes = iso.split("-").map(Number);
+    var data = new Date(partes[0], partes[1] - 1, partes[2]);
+    return data.getFullYear() === partes[0] && data.getMonth() === partes[1] - 1 && data.getDate() === partes[2];
+  }
+  document.getElementById("data-passeio").value = parametros.get("data") || dataHojeLocal();
+
   fetch("/assets/dados.json").then(function (r) {
     if (!r.ok) throw new Error("Falha HTTP ao carregar os dados.");
     return r.json();
   }).then(function (d) {
     if (!d || !Array.isArray(d.partidas) || !Array.isArray(d.destinos) || !d.rotas) throw new Error("Dados de roteiro inválidos.");
     dados = d;
+    botaoMontar.disabled = false;
+    botaoMontar.textContent = "Montar roteiro";
     dados.partidas.forEach(function (p) { p.chave = "p:" + p.id; });
     dados.destinos.forEach(function (x) { x.chave = "d:" + x.id; });
     if (incluir) {
@@ -47,7 +64,8 @@
   }).catch(function () {
     erro.textContent = "Não foi possível carregar os dados do montador. Confira sua conexão e recarregue a página.";
     erro.hidden = false;
-    form.querySelector('button[type="submit"]').disabled = true;
+    botaoMontar.disabled = true;
+    botaoMontar.textContent = "Montador indisponível";
   });
 
   function esc(t) {
@@ -67,6 +85,18 @@
     var m = ((Math.round(min) % 1440) + 1440) % 1440;
     return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
   }
+  function infoDia(min, dataBase) {
+    var dias = Math.floor(min / 1440);
+    if (dias <= 0) return "";
+    var data = new Date(dataBase + "T12:00:00");
+    data.setDate(data.getDate() + dias);
+    var dataBR = String(data.getDate()).padStart(2, "0") + "/" + String(data.getMonth() + 1).padStart(2, "0");
+    return (dias === 1 ? "+1 dia" : "+" + dias + " dias") + ", " + dataBR;
+  }
+  function horaComDia(min, dataBase) {
+    var dia = infoDia(min, dataBase);
+    return hora(min) + (dia ? " (" + dia + ")" : "");
+  }
   function duracao(min) {
     var h = Math.floor(min / 60), m = Math.round(min % 60);
     return h ? h + "h" + (m ? String(m).padStart(2, "0") : "") : m + " min";
@@ -77,6 +107,7 @@
     var v = function (id) { return document.getElementById(id).value; };
     var e = {
       partida: dados.partidas.find(function (p) { return p.id === v("partida"); }),
+      dataPasseio: v("data-passeio"),
       saida: v("saida"),
       horas: parseFloat(v("horas")),
       orcamento: parseFloat(v("orcamento")),
@@ -89,6 +120,7 @@
     var problemas = [];
     if (!/^\d{2}:\d{2}$/.test(e.saida) || Number(e.saida.slice(0, 2)) > 23 || Number(e.saida.slice(3, 5)) > 59) problemas.push("Informe um horário de saída válido.");
     if (!e.partida) problemas.push("Escolha uma cidade de saída válida.");
+    if (!dataValida(e.dataPasseio)) problemas.push("Informe uma data de passeio válida.");
     if (!(e.horas >= 2 && e.horas <= 16)) problemas.push("O tempo disponível deve ficar entre 2 e 16 horas.");
     if (!(e.orcamento >= 0)) problemas.push("O orçamento não pode ser negativo.");
     if (!(e.pessoas >= 1 && e.pessoas <= 8)) problemas.push("O número de pessoas deve ficar entre 1 e 8.");
@@ -101,13 +133,17 @@
 
   // Calcula um roteiro para uma ordem específica de destinos
   function simular(ordem, e) {
-    var t = e.saidaMin, distanciaTotal = 0, paradas = [], anterior = e.partida, visita = 0, estrada = 0;
+    var t = e.saidaMin, distanciaTotal = 0, paradas = [], anterior = e.partida, visita = 0, estrada = 0, incompatibilidade = null;
     ordem.forEach(function (d) {
       var tr = trecho(anterior, d), dist = tr.km, min = tr.min;
       distanciaTotal += dist; estrada += min; t += min;
-      paradas.push({ destino: d, chegada: t, saida: t + d.duracaoMin, km: dist, minEstrada: min });
+      var funcionamento = window.RCHorarios.avaliarVisita(d, t, d.duracaoMin, e.dataPasseio);
+      if (!incompatibilidade && (funcionamento.estado === "fechado" || (funcionamento.estado === "aberto" && !funcionamento.compativel))) incompatibilidade = { destino: d, funcionamento: funcionamento };
+      var inicioVisita = funcionamento.inicioVisitaMin == null ? t : funcionamento.inicioVisitaMin;
+      paradas.push({ destino: d, chegada: t, inicioVisita: inicioVisita, esperaMin: funcionamento.esperaMin || 0,
+        saida: inicioVisita + d.duracaoMin, km: dist, minEstrada: min, funcionamento: funcionamento });
       visita += d.duracaoMin;
-      t += d.duracaoMin + MARGEM_MIN;
+      t = inicioVisita + d.duracaoMin + MARGEM_MIN;
       anterior = d;
     });
     var volta = trecho(anterior, e.partida), distVolta = volta.km, minVolta = volta.min;
@@ -120,6 +156,7 @@
       km: distanciaTotal, minVolta: minVolta, kmVolta: distVolta,
       estrada: estrada, visita: visita,
       combustivel: combustivel, alimentacao: alimentacao, custo: combustivel + alimentacao,
+      incompatibilidade: incompatibilidade,
     };
   }
 
@@ -145,6 +182,7 @@
         if (ordem.length !== n) return;
         if (incluir && !ordem.some(function (d) { return d.id === incluir; })) return;
         var r = simular(ordem, e);
+        if (r.incompatibilidade) return;
         if (r.totalMin > limite || r.custo > e.orcamento) return;
         var chave = ordem.map(function (d) { return d.id; }).sort().join("|");
         var atual = melhoresPorConjunto[chave];
@@ -178,7 +216,9 @@
       var sozinho = simular([d], e);
       var ida = sozinho.paradas[0].minEstrada;
       var motivo;
-      if (sozinho.totalMin > limite) {
+      if (sozinho.incompatibilidade) {
+        motivo = sozinho.incompatibilidade.destino.id === d.id ? sozinho.incompatibilidade.funcionamento.motivo : "Outro destino do roteiro ficaria fechado ou fora do horário.";
+      } else if (sozinho.totalMin > limite) {
         motivo = "Não cabe nas " + duracao(limite) + " que você informou: " + duracao(ida) + " de ida + " +
           duracao(d.duracaoMin) + " no local (tempo sugerido) + " + MARGEM_MIN + " min de folga + " +
           duracao(sozinho.minVolta) + " de volta = " + duracao(sozinho.totalMin) + ".";
@@ -188,7 +228,7 @@
       } else {
         motivo = "Cabe no seu dia, mas não entrou nas melhores combinações.";
       }
-      return { destino: d, motivo: motivo, cabe: sozinho.totalMin <= limite && sozinho.custo <= e.orcamento };
+      return { destino: d, motivo: motivo, cabe: !sozinho.incompatibilidade && sozinho.totalMin <= limite && sozinho.custo <= e.orcamento };
     });
     return { opcoes: escolhidos, fora: fora };
   }
@@ -211,7 +251,7 @@
       return;
     }
     var html = '<p class="text-secondary small mb-2">' + res.opcoes.length + (res.opcoes.length === 1 ? " roteiro encontrado" : " roteiros encontrados") +
-      " saindo de " + esc(e.partida.nome) + " às " + esc(e.saida) + ".</p>";
+      " para " + esc(e.dataPasseio.split("-").reverse().join("/")) + ", saindo de " + esc(e.partida.nome) + " às " + esc(e.saida) + ".</p>";
     html += '<div class="opcoes" role="tablist">';
     res.opcoes.forEach(function (r, i) {
       html += '<article class="opcao' + (i === 0 ? " ativa" : "") + '" data-indice="' + i + '">' +
@@ -222,19 +262,29 @@
         '<span><i class="bi bi-clock"></i> ' + duracao(r.totalMin) + "</span>" +
         '<span><i class="bi bi-cash-coin"></i> ' + reais(r.custo) + "</span>" +
         '<span><i class="bi bi-car-front"></i> ' + Math.round(r.km) + " km</span>" +
-        '<span><i class="bi bi-house-door"></i> volta às ' + hora(r.retorno) + "</span>" +
+        '<span><i class="bi bi-house-door"></i> volta às ' + horaComDia(r.retorno, e.dataPasseio) + "</span>" +
         "</div></header>" +
         '<ol class="linha-tempo">' +
         '<li><span class="lt-hora">' + hora(e.saidaMin) + '</span><span class="lt-texto">Saída de ' + esc(e.partida.nome) + "</span></li>";
       r.paradas.forEach(function (p) {
+        var diaChegada = infoDia(p.chegada, e.dataPasseio);
+        var entradaAgendada = p.esperaMin ? ' <span class="small d-block text-secondary">Aguarda ' + duracao(p.esperaMin) + ' pela próxima entrada (' + hora(p.inicioVisita) + '); a vaga precisa ser reservada.</span>' : "";
         html += '<li class="lt-trecho"><span class="lt-hora"></span><span class="lt-texto"><i class="bi bi-car-front"></i> ' +
           duracao(p.minEstrada) + " de estrada · " + Math.round(p.km) + " km</span></li>" +
           '<li class="lt-parada"><span class="lt-hora">' + hora(p.chegada) + '</span><span class="lt-texto"><a href="/destinos/' + p.destino.id + '/">' +
-          esc(p.destino.nome) + "</a> <span class=\"text-secondary\">· " + duracao(p.destino.duracaoMin) + " no local</span></span></li>";
+          esc(p.destino.nome) + "</a> <span class=\"text-secondary\">· " + duracao(p.destino.duracaoMin) + " no local</span>" +
+          (p.funcionamento.estado === "nao_confirmado" ? ' <span class="badge text-bg-warning">horário não confirmado</span>' : "") +
+          (p.funcionamento.estado === "aberto" && p.funcionamento.restricoes ? ' <span class="small d-block text-secondary">' + esc(p.funcionamento.restricoes) + ' · <a href="' + esc(p.funcionamento.fonte.url) + '" target="_blank" rel="noopener">fonte oficial</a></span>' : "") +
+          (p.funcionamento.estado === "nao_confirmado" ? ' <span class="small d-block text-secondary">Consulte a <a href="' + esc(p.destino.horario.fonte.url) + '" target="_blank" rel="noopener">fonte oficial</a> antes de viajar.</span>' : "") +
+          entradaAgendada +
+          (diaChegada ? ' <span class="lt-data">(' + esc(diaChegada) + ")</span>" : "") + "</span></li>" +
+          '<li class="lt-trecho"><span class="lt-hora"></span><span class="lt-texto"><i class="bi bi-hourglass-split"></i> ' + MARGEM_MIN + " min de folga estimada</span></li>";
       });
+      var diaRetorno = infoDia(r.retorno, e.dataPasseio);
       html += '<li class="lt-trecho"><span class="lt-hora"></span><span class="lt-texto"><i class="bi bi-car-front"></i> ' +
         duracao(r.minVolta) + " de estrada · " + Math.round(r.kmVolta) + " km</span></li>" +
-        '<li><span class="lt-hora">' + hora(r.retorno) + '</span><span class="lt-texto">Chegada em ' + esc(e.partida.nome) + "</span></li></ol>" +
+        '<li><span class="lt-hora">' + hora(r.retorno) + '</span><span class="lt-texto">Chegada em ' + esc(e.partida.nome) +
+        (diaRetorno ? ' <span class="lt-data">(' + esc(diaRetorno) + ")</span>" : "") + "</span></li></ol>" +
         '<div class="opcao-custos"><span>Combustível: ' + reais(r.combustivel) + "</span><span>Alimentação: " + reais(r.alimentacao) +
         "</span><span>Por pessoa: " + reais(r.custo / e.pessoas) + "</span></div>" +
         '<div class="d-flex flex-wrap gap-2 mt-3">' +
@@ -263,6 +313,7 @@
   function urlCompartilhamento(r, e) {
     var q = new URLSearchParams();
     q.set("roteiro", r.ordem.map(function (d) { return d.id; }).join(","));
+    q.set("data", e.dataPasseio);
     q.set("partida", e.partida.id); q.set("saida", e.saida); q.set("horas", String(e.horas));
     q.set("orcamento", String(e.orcamento)); q.set("pessoas", String(e.pessoas));
     q.set("consumo", String(e.consumo)); q.set("litro", String(e.litro)); q.set("comida", String(e.comida));
@@ -271,18 +322,31 @@
   }
   function compartilhar(r, e, botao) {
     var url = urlCompartilhamento(r, e);
-    function concluido() { botao.innerHTML = '<i class="bi bi-check2"></i> Link copiado'; }
+    function concluido(texto) { botao.innerHTML = '<i class="bi bi-check2"></i> ' + texto; }
+    function copiar() {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) { concluido("Copie o link abaixo"); return; }
+      navigator.clipboard.writeText(url).then(function () { concluido("Link copiado"); }).catch(function () { concluido("Copie o link abaixo"); });
+    }
+    // Sempre deixa o link visível: a API de compartilhamento pode não estar disponível
+    // ou não abrir uma folha nativa em navegadores incorporados.
+    mostrarLink(url, botao);
     if (navigator.share) {
-      navigator.share({ title: "Meu roteiro pela Rota Capixaba", url: url }).catch(function () {});
-    } else if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(concluido).catch(function () { mostrarLink(url, botao); });
-    } else { mostrarLink(url, botao); }
+      navigator.share({ title: "Meu roteiro pela Rota Capixaba", url: url })
+        .then(function () { concluido("Roteiro compartilhado"); })
+        .catch(function (erro) { if (erro && erro.name !== "AbortError") copiar(); });
+    } else { copiar(); }
   }
   function mostrarLink(url, botao) {
-    var campo = document.createElement("input");
-    campo.type = "url"; campo.readOnly = true; campo.value = url;
-    campo.className = "form-control form-control-sm mt-2"; campo.setAttribute("aria-label", "Link para compartilhar o roteiro");
-    botao.parentNode.appendChild(campo); campo.focus(); campo.select();
+    var campo = botao.parentNode.querySelector(".link-compartilhamento");
+    if (!campo) {
+      campo = document.createElement("input");
+      campo.type = "url"; campo.readOnly = true;
+      campo.className = "form-control form-control-sm mt-2 link-compartilhamento";
+      campo.setAttribute("aria-label", "Link para compartilhar o roteiro");
+      botao.parentNode.appendChild(campo);
+    }
+    campo.value = url; campo.focus(); campo.select();
+    return campo;
   }
   function restaurarCompartilhamento() {
     var ids = roteiroCompartilhado.split(",");
@@ -293,8 +357,8 @@
       erro.textContent = "Este link de roteiro está incompleto ou desatualizado. Monte um novo roteiro para compartilhar.";
       erro.hidden = false; return;
     }
-    ["partida", "saida", "horas", "orcamento", "pessoas", "consumo", "litro", "comida"].forEach(function (id) {
-      var valor = parametros.get(id); if (valor !== null) document.getElementById(id).value = valor;
+    [["partida", "partida"], ["saida", "saida"], ["horas", "horas"], ["orcamento", "orcamento"], ["pessoas", "pessoas"], ["consumo", "consumo"], ["litro", "litro"], ["comida", "comida"], ["data", "data-passeio"]].forEach(function (par) {
+      var valor = parametros.get(par[0]); if (valor !== null) document.getElementById(par[1]).value = valor;
     });
     document.getElementById("partida").value = partida.id;
     var prefs = (parametros.get("prefs") || "").split(",");
@@ -305,7 +369,7 @@
       erro.hidden = false; return;
     }
     var roteiro = simular(destinosSelecionados, e);
-    if (roteiro.totalMin > e.horas * 60 || roteiro.custo > e.orcamento) {
+    if (e.problemas.length || roteiro.incompatibilidade || roteiro.totalMin > e.horas * 60 || roteiro.custo > e.orcamento) {
       erro.textContent = "Este roteiro não cabe mais nos parâmetros compartilhados. Ajuste os valores e monte outro roteiro.";
       erro.hidden = false; return;
     }

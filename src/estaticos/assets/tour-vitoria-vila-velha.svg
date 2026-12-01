@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" role="img" aria-labelledby="titulo descricao">
+  <title id="titulo">Ilustração de Vitória e Vila Velha</title>
+  <desc id="descricao">Paisagem ilustrada da baía, da ponte e do Convento da Penha.</desc>
+  <defs><linearGradient id="ceu" x2="0" y2="1"><stop stop-color="#d8f0ea"/><stop offset="1" stop-color="#f7ead6"/></linearGradient></defs>
+  <path fill="url(#ceu)" d="M0 0h720v420H0z"/>
+  <circle cx="590" cy="82" r="38" fill="#f4a259"/>
+  <path fill="#75a99a" d="m0 250 120-72 87 52 88-102 80 95 80-49 112 85 83-50 70 44v167H0z"/>
+  <path fill="#397e72" d="m226 222 69-112 72 112-40-31h-64z"/>
+  <path fill="#e8c99e" d="M283 166h28v27h-28zM277 161h40l-20-22z"/>
+  <path fill="#55aebe" d="M0 264q120-26 234 0t240 0 246 0v156H0z"/>
+  <path fill="none" stroke="#f2d5a3" stroke-width="10" d="M0 298c114-21 203-20 293 0s182 22 272 0 112-19 155-10"/>
+  <path fill="#f8f5eb" d="M0 337h135v83H0zM18 312h35v25H18zm52-12h42v37H70zM590 324h130v96H590zM615 297h48v27h-48z"/>
+  <path fill="#0e6b62" d="M0 390h720v30H0z"/>
+  <text x="30" y="48" fill="#083f3a" font-family="system-ui,sans-serif" font-size="22" font-weight="700">VITÓRIA · VILA VELHA</text>
+</svg>
