@@ -6,15 +6,18 @@
   <title>{{TITULO_COMPLETO}}</title>
   <meta name="description" content="{{DESCRICAO}}">
   <link rel="canonical" href="{{URL}}">
-  <meta name="robots" content="index, follow">
+  <meta name="robots" content="{{ROBOTS}}">
   <meta property="og:type" content="{{OG_TIPO}}">
   <meta property="og:site_name" content="{{NOME_SITE}}">
   <meta property="og:title" content="{{TITULO}}">
   <meta property="og:description" content="{{DESCRICAO}}">
   <meta property="og:url" content="{{URL}}">
   <meta property="og:image" content="{{IMAGEM}}">
+  <meta property="og:image:alt" content="{{TITULO}}">
   <meta property="og:locale" content="pt_BR">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{TITULO}}">
+  <meta name="twitter:description" content="{{DESCRICAO}}">
   <meta name="theme-color" content="#0b4f48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,6 +42,7 @@
         <div class="collapse navbar-collapse" id="menu">
           <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
             <li class="nav-item"><a class="nav-link" href="/destinos/">Destinos</a></li>
+            <li class="nav-item"><a class="nav-link" href="/favoritos/">Favoritos</a></li>
             <li class="nav-item"><a class="nav-link" href="/mapa/">Mapa</a></li>
             <li class="nav-item"><a class="nav-link" href="/guias/">Guias</a></li>
             <li class="nav-item"><a class="nav-link" href="/sobre/">Sobre</a></li>
@@ -50,6 +54,10 @@
   </header>
 
   <main id="conteudo">
+  <div id="aviso-cookies" class="aviso-cookies shadow" hidden>
+    <p class="mb-0 small">Favoritos e este aviso ficam salvos neste navegador. Saiba mais na <a href="/privacidade/">política de privacidade</a>.</p>
+    <button type="button" class="btn btn-sm btn-light" id="aviso-cookies-ok">Entendi</button>
+  </div>
 {{CONTEUDO}}
   </main>
 
@@ -83,13 +91,9 @@
     </div>
   </footer>
 
-  <div id="aviso-cookies" class="aviso-cookies shadow" hidden>
-    <p class="mb-2 small">Usamos cookies, inclusive de parceiros de publicidade como o Google, para exibir anúncios e entender o uso do site. Saiba mais na <a href="/privacidade/">política de privacidade</a>.</p>
-    <button type="button" class="btn btn-sm btn-light" id="aviso-cookies-ok">Entendi</button>
-  </div>
-
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 {{EXTRA_SCRIPTS}}
   <script src="/assets/site.js"></script>
+  <script src="/assets/favoritos.js"></script>
 </body>
 </html>

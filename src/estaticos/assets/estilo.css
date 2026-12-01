@@ -69,6 +69,9 @@ h1, h2, h3, .titulo-secao { letter-spacing: -0.02em; }
 .cartao-foto:hover, .cartao-foto:focus-visible { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(8, 63, 58, .14); color: inherit; }
 .cartao-foto-img { display: block; aspect-ratio: 3 / 2; overflow: hidden; background: #dfe8e6; }
 .cartao-foto-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+.item-destino { position: relative; }
+.botao-favorito { position: absolute; top: .7rem; right: 1.4rem; width: 2.7rem; height: 2.7rem; display: grid; place-items: center; border: 0; border-radius: 50%; background: #fff; color: #a12e43; box-shadow: 0 2px 12px #0003; font-size: 1.15rem; }
+.botao-favorito:hover, .botao-favorito:focus-visible { background: #fff3f4; color: #7d1d31; }
 .cartao-foto:hover .cartao-foto-img img { transform: scale(1.05); }
 .cartao-foto-corpo { display: flex; flex-direction: column; gap: .3rem; padding: 1rem 1.1rem 1.2rem; flex: 1; }
 .cartao-rotulo { font-size: .78rem; color: var(--rc-suave); font-weight: 600; }
@@ -160,13 +163,21 @@ h1, h2, h3, .titulo-secao { letter-spacing: -0.02em; }
 .rodape a { color: rgba(255, 255, 255, .9); text-decoration: none; }
 .rodape a:hover { color: #fff; text-decoration: underline; }
 .creditos li { margin-bottom: .5rem; }
-.aviso-cookies { position: fixed; left: 1rem; right: 1rem; bottom: 1rem; z-index: 1050; max-width: 30rem; margin-left: auto; background: var(--rc-texto); color: #fff; border-radius: var(--rc-raio); padding: 1rem 1.25rem; }
+.aviso-cookies { max-width: 30rem; margin: 1rem 1rem 0 auto; background: var(--rc-texto); color: #fff; border-radius: var(--rc-raio); padding: 1rem 1.25rem; }
+.aviso-cookies:not([hidden]) { display: flex; align-items: center; gap: .75rem; }
+.aviso-cookies p { flex: 1; }
+.aviso-cookies button { flex: 0 0 auto; }
 .aviso-cookies a { color: #fff; }
 
 @media (max-width: 991.98px) {
   .formulario-roteiro { position: static; }
 }
 @media (max-width: 575.98px) {
+  .mapa-grande { height: 55vh; min-height: 340px; }
+  .lista-mapa { max-height: 38vh; }
+  .opcao { padding: 1rem; }
+  .opcao-numeros span { font-size: .78rem; }
+  .aviso-cookies { margin: .5rem .5rem 0 auto; padding: .65rem .8rem; gap: .5rem; }
   .capa-foto { min-height: 420px; }
   .capa-foto-conteudo { padding-top: 4rem; padding-bottom: 3rem; }
   .passos { margin-top: 1.5rem; }

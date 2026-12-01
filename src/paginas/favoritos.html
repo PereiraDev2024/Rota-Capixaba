@@ -1,0 +1,20 @@
+<!--meta
+{
+  "tipo": "pagina",
+  "titulo": "Destinos favoritos no Espírito Santo",
+  "descricao": "Acesse os destinos que você salvou neste navegador.",
+  "migalhas": [],
+  "anuncio": false,
+  "noindex": true
+}
+-->
+    <section class="cabecalho-pagina">
+      <div class="container">
+        <h1>Meus destinos favoritos</h1>
+        <p class="lead mb-0">Seus destinos ficam salvos neste navegador.</p>
+      </div>
+    </section>
+    <section class="container py-4">
+      <p id="favoritos-vazio" class="estado-vazio" hidden>Você ainda não salvou destinos. Use o botão de coração nos cartões para guardar um lugar.</p>
+      {{CARTOES_DESTINOS}}
+    </section>
