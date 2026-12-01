@@ -2,11 +2,18 @@
 (function () {
   var el = document.getElementById("mapa-grande");
   var lista = document.getElementById("lista-mapa");
-  if (!el || !window.L || !window.RCMapa) return;
+  if (!el) return;
+  if (!window.L || !window.RCMapa) {
+    el.innerHTML = '<p class="alert alert-warning m-3">O mapa não carregou. A lista de destinos do mapa também não está disponível neste navegador.</p>';
+    return;
+  }
   var mapa = RCMapa.criar(el).setView([-20.0, -40.6], 7);
   var marcadores = {};
 
-  fetch("/assets/dados.json").then(function (r) { return r.json(); }).then(function (dados) {
+  fetch("/assets/dados.json").then(function (r) {
+    if (!r.ok) throw new Error("Não foi possível carregar os destinos.");
+    return r.json();
+  }).then(function (dados) {
     dados.destinos.forEach(function (d) {
       var html =
         '<div class="popup-destino">' +
@@ -31,6 +38,7 @@
           '<img src="' + d.foto + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'' + d.fotoGrande + '\'">' +
           "<span><strong>" + RCMapa.esc(d.nome) + "</strong><small>" + RCMapa.esc(d.municipio) + " · " + RCMapa.esc(d.regiao) + "</small></span></button>";
       }).join("");
+      if (!visiveis.length) lista.innerHTML = '<p class="text-secondary p-3">Nenhum destino nesta região.</p>';
       if (visiveis.length) {
         mapa.fitBounds(L.latLngBounds(visiveis.map(function (m) { return [m.destino.lat, m.destino.lon]; })).pad(0.25), { maxZoom: 11 });
       }
@@ -50,9 +58,14 @@
       chip.addEventListener("click", function () {
         chips.forEach(function (c) { c.classList.remove("ativo"); });
         chip.classList.add("ativo");
+        chips.forEach(function (c) { c.setAttribute("aria-pressed", String(c === chip)); });
         mostrar(chip.dataset.regiao);
       });
+      chip.setAttribute("aria-pressed", String(chip.classList.contains("ativo")));
     });
     mostrar("");
+  }).catch(function () {
+    lista.innerHTML = '<p class="alert alert-warning">Não foi possível carregar os destinos do mapa. Confira sua conexão e recarregue a página.</p>';
+    el.setAttribute("aria-label", "Mapa indisponível: não foi possível carregar os destinos");
   });
 })();

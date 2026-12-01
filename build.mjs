@@ -1,12 +1,14 @@
 // Gera o site estático em dist/ a partir de src/.
 // Uso: node build.mjs   (só precisa do Node.js, sem dependências)
-import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, statSync, copyFileSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, statSync, copyFileSync, existsSync, renameSync } from "node:fs";
 import { join, dirname, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const RAIZ = dirname(fileURLToPath(import.meta.url));
 const SRC = join(RAIZ, "src");
 const DIST = join(RAIZ, "dist");
+const STAGING = join(RAIZ, ".dist-staging");
+const BACKUP = join(RAIZ, ".dist-backup");
 const cfg = JSON.parse(readFileSync(join(RAIZ, "site.config.json"), "utf8"));
 const dominio = cfg.dominio.replace(/\/$/, "");
 const layout = readFileSync(join(SRC, "layout.html"), "utf8");
@@ -14,6 +16,40 @@ const modeloDestino = readFileSync(join(SRC, "destino.html"), "utf8");
 const destinos = JSON.parse(readFileSync(join(SRC, "dados", "destinos.json"), "utf8"));
 const partidas = JSON.parse(readFileSync(join(SRC, "dados", "partidas.json"), "utf8"));
 const rotas = JSON.parse(readFileSync(join(SRC, "dados", "rotas.json"), "utf8"));
+const errosValidacao = [];
+const exigir = (ok, mensagem) => { if (!ok) errosValidacao.push(mensagem); };
+exigir(typeof cfg.nomeSite === "string" && cfg.nomeSite.trim(), "site.config.json: nomeSite obrigatÃ³rio.");
+try { exigir(new URL(cfg.dominio).protocol === "https:", "site.config.json: dominio deve ser HTTPS."); }
+catch { exigir(false, "site.config.json: dominio invÃ¡lido."); }
+exigir(!cfg.emailContato || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cfg.emailContato), "site.config.json: emailContato invÃ¡lido.");
+exigir(!cfg.adsenseClient || /^ca-pub-\d{16}$/.test(cfg.adsenseClient), "site.config.json: adsenseClient deve usar ca-pub- seguido de 16 dÃ­gitos.");
+exigir(!cfg.adsenseSlotConteudo || /^\d+$/.test(cfg.adsenseSlotConteudo), "site.config.json: adsenseSlotConteudo deve conter apenas dÃ­gitos.");
+exigir(!cfg.adsenseSlotConteudo || Boolean(cfg.adsenseClient), "site.config.json: adsenseClient é obrigatório quando adsenseSlotConteudo está preenchido.");
+exigir(/^\d{4}-\d{2}-\d{2}$/.test(cfg.atualizadoEm || "") && !Number.isNaN(Date.parse(cfg.atualizadoEm)), "site.config.json: atualizadoEm deve ser uma data YYYY-MM-DD vÃ¡lida.");
+exigir(Array.isArray(destinos) && destinos.length > 0, "destinos.json: esperado ao menos um destino.");
+exigir(Array.isArray(partidas) && partidas.length > 0, "partidas.json: esperado ao menos uma cidade de saÃ­da.");
+const idsDestino = new Set();
+for (const d of destinos) {
+  exigir(/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(d.id || ""), `Destino com id invÃ¡lido: ${d.id || "(vazio)"}.`);
+  exigir(!idsDestino.has(d.id), `Id de destino duplicado: ${d.id}.`); idsDestino.add(d.id);
+  exigir(d.nome && d.municipio && d.regiao && Array.isArray(d.tipos) && d.tipos.length, `Destino ${d.id}: campos bÃ¡sicos incompletos.`);
+  exigir(Number.isFinite(d.lat) && d.lat >= -90 && d.lat <= 90 && Number.isFinite(d.lon) && d.lon >= -180 && d.lon <= 180, `Destino ${d.id}: coordenadas invÃ¡lidas.`);
+  exigir(Number.isFinite(d.duracaoMin) && d.duracaoMin > 0, `Destino ${d.id}: duracaoMin invÃ¡lida.`);
+  exigir(d.foto && /^https:\/\//.test(d.foto.url || "") && d.foto.pagina && d.foto.autor && d.foto.licenca && d.foto.licencaUrl, `Destino ${d.id}: dados de foto/crÃ©dito incompletos.`);
+  exigir(d.fonte && d.fonte.nome && Array.isArray(d.paragrafos) && d.paragrafos.length && Array.isArray(d.dicas), `Destino ${d.id}: fonte, parÃ¡grafos ou dicas incompletos.`);
+}
+const idsPartida = new Set();
+for (const p of partidas) {
+  exigir(/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.id || "") && !idsPartida.has(p.id), `Cidade de saÃ­da com id invÃ¡lido ou duplicado: ${p.id || "(vazio)"}.`);
+  idsPartida.add(p.id);
+  exigir(Number.isFinite(p.lat) && Number.isFinite(p.lon), `Cidade de saÃ­da ${p.id}: coordenadas invÃ¡lidas.`);
+}
+exigir(Array.isArray(rotas.pontos) && Array.isArray(rotas.km) && Array.isArray(rotas.min) && rotas.km.length === rotas.pontos.length && rotas.min.length === rotas.pontos.length, "rotas.json: matrizes incompatÃ­veis.");
+if (Array.isArray(rotas.pontos)) rotas.pontos.forEach((_, i) => {
+  exigir(Array.isArray(rotas.km[i]) && rotas.km[i].length === rotas.pontos.length, `rotas.json: linha km ${i} invÃ¡lida.`);
+  exigir(Array.isArray(rotas.min[i]) && rotas.min[i].length === rotas.pontos.length, `rotas.json: linha min ${i} invÃ¡lida.`);
+});
+if (errosValidacao.length) throw new Error("Falha na validaÃ§Ã£o de entrada:\n- " + errosValidacao.join("\n- "));
 const kmEstrada = (chaveA, chaveB) => {
   const a = rotas.pontos.indexOf(chaveA), b = rotas.pontos.indexOf(chaveB);
   return a >= 0 && b >= 0 ? rotas.km[a][b] : null;
@@ -49,6 +85,20 @@ const paginas = arquivos(join(SRC, "paginas"))
     const caminho = rel === "index.html" ? "/" : "/" + rel.replace(/index\.html$/, "").replace(/\.html$/, "/");
     return { ...meta, caminho, corpo: bruto.slice(m[0].length) };
   });
+const caminhos = new Set();
+for (const p of paginas) {
+  exigir(Boolean(p.titulo && p.descricao), `PÃ¡gina ${p.caminho}: tÃ­tulo e descriÃ§Ã£o obrigatÃ³rios.`);
+  exigir(!p.publicado || (/^\d{4}-\d{2}-\d{2}$/.test(p.publicado) && !Number.isNaN(Date.parse(p.publicado))), `PÃ¡gina ${p.caminho}: data publicado invÃ¡lida.`);
+  exigir(!p.atualizado || (/^\d{4}-\d{2}-\d{2}$/.test(p.atualizado) && !Number.isNaN(Date.parse(p.atualizado))), `PÃ¡gina ${p.caminho}: data atualizado invÃ¡lida.`);
+  exigir(!caminhos.has(p.caminho), `Caminho duplicado: ${p.caminho}.`); caminhos.add(p.caminho);
+  exigir((p.scripts || []).every((s) => ["leaflet", "destino", "filtros", "mapa", "roteiro"].includes(s)), `PÃ¡gina ${p.caminho}: script desconhecido.`);
+}
+for (const d of destinos) {
+  const caminho = `/destinos/${d.id}/`;
+  exigir(!caminhos.has(caminho), `Caminho de destino duplicado: ${caminho}.`);
+  caminhos.add(caminho);
+}
+if (errosValidacao.length) throw new Error("Falha na validaÃ§Ã£o de pÃ¡ginas:\n- " + errosValidacao.join("\n- "));
 
 // ---------- páginas de destino geradas a partir dos dados ----------
 for (const d of destinos) {
@@ -110,6 +160,7 @@ function cartaoDestino(d) {
             <span class="d-flex flex-wrap gap-1 mt-auto pt-2">${tags}</span>
           </span>
         </a>
+        <button type="button" class="botao-favorito" data-favorito-id="${esc(d.id)}" aria-label="Adicionar ${esc(d.nome)} aos favoritos" aria-pressed="false"><i class="bi bi-heart" aria-hidden="true"></i></button>
       </div>`;
 }
 const cartoesTodos = `<div class="row g-4" id="grade-destinos">${destinos.map(cartaoDestino).join("")}\n    </div>`;
@@ -135,15 +186,16 @@ const creditos = `<ul class="list-unstyled creditos">${destinos.map((d) => `
         <li><strong>${esc(d.nome)}:</strong> <a href="${esc(d.foto.pagina)}" rel="noopener">${esc(d.foto.autor)}</a>, licença <a href="${esc(d.foto.licencaUrl)}" rel="noopener">${esc(d.foto.licenca)}</a>, via Wikimedia Commons.</li>`).join("")}
       </ul>`;
 
-const temAnuncio = Boolean(cfg.adsenseClient && cfg.adsenseSlotConteudo);
-const blocoAnuncio = temAnuncio
+const temContaAdsense = /^ca-pub-\d{16}$/.test(cfg.adsenseClient || "");
+const temBlocoAnuncio = temContaAdsense && /^\d+$/.test(cfg.adsenseSlotConteudo || "");
+const blocoAnuncio = temBlocoAnuncio
   ? `<aside class="anuncio my-4" aria-label="Publicidade">
       <span class="anuncio-rotulo">Publicidade</span>
       <ins class="adsbygoogle" style="display:block" data-ad-client="${esc(cfg.adsenseClient)}" data-ad-slot="${esc(cfg.adsenseSlotConteudo)}" data-ad-format="auto" data-full-width-responsive="true"></ins>
       <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
     </aside>`
   : "";
-const adsenseHead = cfg.adsenseClient
+const adsenseHead = temContaAdsense
   ? `  <meta name="google-adsense-account" content="${esc(cfg.adsenseClient)}">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${esc(cfg.adsenseClient)}" crossorigin="anonymous"></script>`
   : "";
@@ -203,8 +255,10 @@ function jsonld(p, url) {
 }
 
 // ---------- monta dist/ ----------
-rmSync(DIST, { recursive: true, force: true });
-mkdirSync(DIST, { recursive: true });
+if (!existsSync(DIST) && existsSync(BACKUP)) renameSync(BACKUP, DIST);
+if (existsSync(DIST) && existsSync(BACKUP)) rmSync(BACKUP, { recursive: true, force: true });
+rmSync(STAGING, { recursive: true, force: true });
+mkdirSync(STAGING, { recursive: true });
 
 for (const p of paginas) {
   const url = dominio + p.caminho;
@@ -222,12 +276,16 @@ for (const p of paginas) {
     .replaceAll("{{CONTATO}}", contato)
     .replaceAll("{{ATUALIZADO}}", dataBR(p.atualizado || cfg.atualizadoEm));
   corpo = migalhas(p) + "\n" + corpo;
-  const extras = (p.scripts || []).map((s) => SCRIPTS[s]);
+  const extras = (p.scripts || []).map((s) => {
+    if (!SCRIPTS[s]) throw new Error(`Script desconhecido "${s}" em ${p.caminho}.`);
+    return SCRIPTS[s];
+  });
   const html = layout
     .replaceAll("{{TITULO_COMPLETO}}", esc(p.tipo === "inicio" ? p.titulo : `${p.titulo} | ${cfg.nomeSite}`))
     .replaceAll("{{TITULO}}", esc(p.titulo))
     .replaceAll("{{DESCRICAO}}", esc(p.descricao))
     .replaceAll("{{URL}}", esc(url))
+    .replaceAll("{{ROBOTS}}", p.noindex ? "noindex, follow" : "index, follow")
     .replaceAll("{{IMAGEM}}", esc(p.imagem || destinos[0].foto.url))
     .replaceAll("{{OG_TIPO}}", p.tipo === "guia" ? "article" : "website")
     .replaceAll("{{ADSENSE_HEAD}}", adsenseHead)
@@ -239,16 +297,20 @@ for (const p of paginas) {
     .replaceAll("{{ANO}}", cfg.atualizadoEm.slice(0, 4));
   const sobra = html.match(/\{\{[A-Z_0-9]+\}\}/);
   if (sobra) throw new Error(`Marcador não substituído em ${p.caminho}: ${sobra[0]}`);
-  const destino = p.caminho === "/" ? join(DIST, "index.html") : join(DIST, ...p.caminho.split("/").filter(Boolean), "index.html");
+  const destino = p.caminho === "/" ? join(STAGING, "index.html") : join(STAGING, ...p.caminho.split("/").filter(Boolean), "index.html");
   mkdirSync(dirname(destino), { recursive: true });
   writeFileSync(destino, html);
 }
 
 // arquivos estáticos (CSS, JS, ícone, página 404)
 for (const arq of arquivos(join(SRC, "estaticos"))) {
-  const destino = join(DIST, relative(join(SRC, "estaticos"), arq));
+  const destino = join(STAGING, relative(join(SRC, "estaticos"), arq));
   mkdirSync(dirname(destino), { recursive: true });
-  copyFileSync(arq, destino);
+  if (arq.endsWith(`${sep}404.html`)) {
+    writeFileSync(destino, readFileSync(arq, "utf8").replace("{{ADSENSE_HEAD}}", adsenseHead));
+  } else {
+    copyFileSync(arq, destino);
+  }
 }
 
 // dados usados pelo mapa e pelo montador de roteiro
@@ -261,16 +323,26 @@ const dadosPublicos = {
     lat: d.lat, lon: d.lon, duracaoMin: d.duracaoMin, resumo: d.resumo, foto: miniatura(d.foto.url), fotoGrande: d.foto.url,
   })),
 };
-writeFileSync(join(DIST, "assets", "dados.json"), JSON.stringify(dadosPublicos));
+writeFileSync(join(STAGING, "assets", "dados.json"), JSON.stringify(dadosPublicos));
 
 // sitemap.xml, robots.txt e ads.txt
-const urls = paginas.map((p) => `  <url><loc>${dominio}${p.caminho}</loc><lastmod>${p.atualizado || cfg.atualizadoEm}</lastmod></url>`).join("\n");
-writeFileSync(join(DIST, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
-writeFileSync(join(DIST, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${dominio}/sitemap.xml\n`);
-if (cfg.adsenseClient) {
+const urls = paginas.filter((p) => !p.noindex).map((p) => `  <url><loc>${dominio}${p.caminho}</loc>${p.atualizado || p.publicado || cfg.atualizadoEm ? `<lastmod>${p.atualizado || p.publicado || cfg.atualizadoEm}</lastmod>` : ""}${p.imagem ? `<image:image><image:loc>${esc(p.imagem)}</image:loc></image:image>` : ""}</url>`).join("\n");
+writeFileSync(join(STAGING, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls}\n</urlset>\n`);
+writeFileSync(join(STAGING, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${dominio}/sitemap.xml\n`);
+if (temContaAdsense) {
   const pub = cfg.adsenseClient.replace(/^ca-/, "");
-  writeFileSync(join(DIST, "ads.txt"), `google.com, ${pub}, DIRECT, f08c47fec0942fa0\n`);
+  writeFileSync(join(STAGING, "ads.txt"), `google.com, ${pub}, DIRECT, f08c47fec0942fa0\n`);
 }
+else { rmSync(join(STAGING, "ads.txt"), { force: true }); }
+
+if (existsSync(DIST)) renameSync(DIST, BACKUP);
+try { renameSync(STAGING, DIST); }
+catch (erro) {
+  if (existsSync(BACKUP) && !existsSync(DIST)) renameSync(BACKUP, DIST);
+  throw erro;
+}
+if (existsSync(BACKUP)) rmSync(BACKUP, { recursive: true, force: true });
 
 console.log(`Site gerado em dist/: ${paginas.length} páginas (${destinos.length} destinos, ${guias.length} guias).`);
-console.log(cfg.adsenseClient ? "AdSense: configurado." : "AdSense: ainda não configurado (preencha adsenseClient em site.config.json).");
+console.log(temContaAdsense ? "AdSense: conta configurada." : "AdSense: ainda não configurado (preencha adsenseClient em site.config.json).");
+console.log(temBlocoAnuncio ? "Blocos de anúncio: configurados." : "Blocos de anúncio: ainda não configurados.");

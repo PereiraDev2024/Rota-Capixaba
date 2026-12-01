@@ -4,6 +4,9 @@ Site de turismo do Espírito Santo com montador de roteiros de um dia, mapa inte
 
 ## O que o site tem
 
+- **Favoritos** (`/favoritos/`): destinos salvos localmente neste navegador.
+- **Compartilhamento**: cada roteiro tem uma URL que restaura as paradas e os parâmetros usados.
+
 - **Monte seu roteiro** (`/roteiro/`): o visitante informa de onde sai, a hora, o tempo disponível, o orçamento, o número de pessoas e o que gosta. O site monta até 3 roteiros que cabem no dia, com a ordem das paradas, os horários, o custo estimado (combustível e alimentação), o trajeto no mapa e um botão para abrir a rota no Google Maps. Também explica por que alguns destinos ficaram de fora.
 - **Destinos** (`/destinos/`): cartões com foto, busca por nome e filtros por região e tipo de passeio.
 - **Página de cada destino**: foto grande, texto, dicas, onde conferir as regras, mapa e destinos próximos.
@@ -88,11 +91,11 @@ O site fica sempre no ar; não "dorme" como servidores gratuitos.
 2. **Conteúdo:** publique mais destinos e guias com texto original antes de pedir a análise.
 3. **E-mail de contato:** preencha `emailContato` em `site.config.json`.
 4. **Conta:** crie a conta no [AdSense](https://adsense.google.com/) (responsável com 18 anos ou mais) e adicione o site.
-5. **Código:** copie o ID do editor (`ca-pub-...`) para `adsenseClient` e o número de um bloco de anúncio para `adsenseSlotConteudo`.
-6. Rode `node build.mjs` e publique. O site passa a ter a metatag de verificação, o script do AdSense e o `ads.txt`.
+5. **Verificação:** copie o ID do editor (`ca-pub-...`) para `adsenseClient`. Isso inclui o script e a metatag de verificação e gera o `ads.txt`; deixe `adsenseSlotConteudo` vazio enquanto não for instalar um bloco.
+6. Rode `node build.mjs` e publique para conectar o site à conta e solicitar a revisão. Só preencha `adsenseSlotConteudo` quando houver um bloco definido.
 7. Peça a análise no AdSense. Pode levar de dias a semanas, e a aprovação não é garantida.
 
-Os anúncios aparecem só nas páginas de conteúdo (destinos e guias), nunca no montador, no mapa ou nas páginas institucionais.
+Os blocos manuais configurados por `adsenseSlotConteudo` aparecem só nas páginas de conteúdo (destinos e guias), nunca no montador, no mapa ou nas páginas institucionais. O script de identificação é incluído em todas as páginas; anúncios automáticos, se ativados na conta AdSense, dependem das configurações dessa conta.
 
 ## Pendências
 

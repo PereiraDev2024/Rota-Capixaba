@@ -15,9 +15,15 @@
   var MAX_PARADAS = 3;
 
   var dados = null, mapa = null, camada = null, opcoesAtuais = [];
-  var incluir = new URLSearchParams(location.search).get("incluir");
+  var parametros = new URLSearchParams(location.search);
+  var incluir = parametros.get("incluir");
+  var roteiroCompartilhado = parametros.get("roteiro");
 
-  fetch("/assets/dados.json").then(function (r) { return r.json(); }).then(function (d) {
+  fetch("/assets/dados.json").then(function (r) {
+    if (!r.ok) throw new Error("Falha HTTP ao carregar os dados.");
+    return r.json();
+  }).then(function (d) {
+    if (!d || !Array.isArray(d.partidas) || !Array.isArray(d.destinos) || !d.rotas) throw new Error("Dados de roteiro inválidos.");
     dados = d;
     dados.partidas.forEach(function (p) { p.chave = "p:" + p.id; });
     dados.destinos.forEach(function (x) { x.chave = "d:" + x.id; });
@@ -37,6 +43,11 @@
         incluir = null;
       }
     }
+    if (roteiroCompartilhado) restaurarCompartilhamento();
+  }).catch(function () {
+    erro.textContent = "Não foi possível carregar os dados do montador. Confira sua conexão e recarregue a página.";
+    erro.hidden = false;
+    form.querySelector('button[type="submit"]').disabled = true;
   });
 
   function esc(t) {
@@ -76,11 +87,12 @@
       prefs: Array.prototype.map.call(form.querySelectorAll('input[name="pref"]:checked'), function (c) { return c.value; }),
     };
     var problemas = [];
-    if (!/^\d{2}:\d{2}$/.test(e.saida)) problemas.push("Informe o horário de saída.");
+    if (!/^\d{2}:\d{2}$/.test(e.saida) || Number(e.saida.slice(0, 2)) > 23 || Number(e.saida.slice(3, 5)) > 59) problemas.push("Informe um horário de saída válido.");
+    if (!e.partida) problemas.push("Escolha uma cidade de saída válida.");
     if (!(e.horas >= 2 && e.horas <= 16)) problemas.push("O tempo disponível deve ficar entre 2 e 16 horas.");
     if (!(e.orcamento >= 0)) problemas.push("O orçamento não pode ser negativo.");
     if (!(e.pessoas >= 1 && e.pessoas <= 8)) problemas.push("O número de pessoas deve ficar entre 1 e 8.");
-    if (!(e.consumo > 0) || !(e.litro > 0) || !(e.comida >= 0)) problemas.push("Confira os custos de referência.");
+    if (!(e.consumo >= 3 && e.consumo <= 30) || !(e.litro >= 1 && e.litro <= 15) || !(e.comida >= 0 && e.comida <= 10000)) problemas.push("Confira os custos de referência.");
     e.problemas = problemas;
     var partes = e.saida.split(":");
     e.saidaMin = parseInt(partes[0], 10) * 60 + parseInt(partes[1], 10);
@@ -227,6 +239,7 @@
         "</span><span>Por pessoa: " + reais(r.custo / e.pessoas) + "</span></div>" +
         '<div class="d-flex flex-wrap gap-2 mt-3">' +
         '<button type="button" class="btn btn-sm btn-outline-success ver-mapa" data-indice="' + i + '"><i class="bi bi-map"></i> Ver no mapa</button>' +
+        '<button type="button" class="btn btn-sm btn-outline-success compartilhar-roteiro" data-indice="' + i + '"><i class="bi bi-share"></i> Compartilhar</button>' +
         '<a class="btn btn-sm btn-destaque" target="_blank" rel="noopener" href="' + linkGoogleMaps(r, e) + '"><i class="bi bi-google"></i> Abrir no Google Maps</a>' +
         "</div></article>";
     });
@@ -242,6 +255,61 @@
         elMapa.scrollIntoView({ behavior: "smooth", block: "center" });
       });
     });
+    saidaResultado.querySelectorAll(".compartilhar-roteiro").forEach(function (b) {
+      b.addEventListener("click", function () { compartilhar(opcoesAtuais[parseInt(b.dataset.indice, 10)], e, b); });
+    });
+  }
+
+  function urlCompartilhamento(r, e) {
+    var q = new URLSearchParams();
+    q.set("roteiro", r.ordem.map(function (d) { return d.id; }).join(","));
+    q.set("partida", e.partida.id); q.set("saida", e.saida); q.set("horas", String(e.horas));
+    q.set("orcamento", String(e.orcamento)); q.set("pessoas", String(e.pessoas));
+    q.set("consumo", String(e.consumo)); q.set("litro", String(e.litro)); q.set("comida", String(e.comida));
+    if (e.prefs.length) q.set("prefs", e.prefs.join(","));
+    return location.origin + "/roteiro/?" + q.toString();
+  }
+  function compartilhar(r, e, botao) {
+    var url = urlCompartilhamento(r, e);
+    function concluido() { botao.innerHTML = '<i class="bi bi-check2"></i> Link copiado'; }
+    if (navigator.share) {
+      navigator.share({ title: "Meu roteiro pela Rota Capixaba", url: url }).catch(function () {});
+    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(concluido).catch(function () { mostrarLink(url, botao); });
+    } else { mostrarLink(url, botao); }
+  }
+  function mostrarLink(url, botao) {
+    var campo = document.createElement("input");
+    campo.type = "url"; campo.readOnly = true; campo.value = url;
+    campo.className = "form-control form-control-sm mt-2"; campo.setAttribute("aria-label", "Link para compartilhar o roteiro");
+    botao.parentNode.appendChild(campo); campo.focus(); campo.select();
+  }
+  function restaurarCompartilhamento() {
+    var ids = roteiroCompartilhado.split(",");
+    var partidaId = parametros.get("partida");
+    var partida = dados.partidas.find(function (p) { return p.id === partidaId; });
+    var destinosSelecionados = ids.map(function (id) { return dados.destinos.find(function (d) { return d.id === id; }); });
+    if (ids.length < 1 || ids.length > MAX_PARADAS || !partida || destinosSelecionados.some(function (d) { return !d; }) || new Set(ids).size !== ids.length) {
+      erro.textContent = "Este link de roteiro está incompleto ou desatualizado. Monte um novo roteiro para compartilhar.";
+      erro.hidden = false; return;
+    }
+    ["partida", "saida", "horas", "orcamento", "pessoas", "consumo", "litro", "comida"].forEach(function (id) {
+      var valor = parametros.get(id); if (valor !== null) document.getElementById(id).value = valor;
+    });
+    document.getElementById("partida").value = partida.id;
+    var prefs = (parametros.get("prefs") || "").split(",");
+    form.querySelectorAll('input[name="pref"]').forEach(function (c) { c.checked = prefs.indexOf(c.value) !== -1; });
+    var e = lerEntrada();
+    if (e.problemas.length) {
+      erro.textContent = "Os parâmetros neste link são inválidos. Ajuste os valores e monte outro roteiro.";
+      erro.hidden = false; return;
+    }
+    var roteiro = simular(destinosSelecionados, e);
+    if (roteiro.totalMin > e.horas * 60 || roteiro.custo > e.orcamento) {
+      erro.textContent = "Este roteiro não cabe mais nos parâmetros compartilhados. Ajuste os valores e monte outro roteiro.";
+      erro.hidden = false; return;
+    }
+    renderizar({ opcoes: [roteiro], fora: [] }, e);
   }
 
   function renderizarFora(fora) {
@@ -255,7 +323,10 @@
 
   function desenharMapa(r, e) {
     elMapa.hidden = false;
-    if (!window.L) return;
+    if (!window.L) {
+      elMapa.innerHTML = '<p class="alert alert-warning m-3">O roteiro foi montado, mas o mapa não carregou. Tente recarregar a página para ver o trajeto.</p>';
+      return;
+    }
     if (!mapa) mapa = RCMapa.criar(elMapa);
     if (camada) mapa.removeLayer(camada);
     camada = L.layerGroup().addTo(mapa);
