@@ -95,7 +95,7 @@ const paginas = arquivos(join(SRC, "paginas"))
     const caminho = rel === "index.html" ? "/" : "/" + rel.replace(/index\.html$/, "").replace(/\.html$/, "/");
     return { ...meta, caminho, corpo: bruto.slice(m[0].length) };
   });
-const caminhos = new Set();
+const caminhos = new Sets();
 for (const p of paginas) {
   exigir(Boolean(p.titulo && p.descricao), `PÃ¡gina ${p.caminho}: tÃ­tulo e descriÃ§Ã£o obrigatÃ³rios.`);
   exigir(!p.publicado || (/^\d{4}-\d{2}-\d{2}$/.test(p.publicado) && !Number.isNaN(Date.parse(p.publicado))), `PÃ¡gina ${p.caminho}: data publicado invÃ¡lida.`);
