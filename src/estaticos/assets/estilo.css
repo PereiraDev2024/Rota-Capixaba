@@ -90,7 +90,12 @@ h1, h2, h3, .titulo-secao { letter-spacing: -0.02em; }
 .cabecalho-pagina h1, .capa h1 { font-weight: 800; }
 .cabecalho-pagina .lead, .capa .lead { color: rgba(255, 255, 255, .85); }
 .capa-pagina { padding: 2.8rem 0 2.4rem; }
-.migalhas { background: var(--rc-fundo); border-bottom: 1px solid var(--rc-borda); }
+.migalhas { background: #fff; }
+.migalhas .breadcrumb { padding: .85rem 0; font-size: .92rem; }
+.migalhas .breadcrumb-item, .migalhas .breadcrumb-item a { color: var(--rc-suave); }
+.migalhas .breadcrumb-item a:hover { color: var(--rc-mar); }
+.migalhas .breadcrumb-item.active { color: var(--rc-texto); font-weight: 600; }
+.migalhas .breadcrumb-item + .breadcrumb-item::before { color: var(--rc-borda); }
 
 /* ---------- busca e filtros ---------- */
 .busca-filtros { background: #fff; color: var(--rc-texto); border-radius: var(--rc-raio); padding: 1rem; display: grid; gap: .8rem; box-shadow: 0 10px 30px rgba(0, 0, 0, .15); }

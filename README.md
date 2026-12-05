@@ -20,7 +20,8 @@ O catálogo contém 11 destinos e dois guias editoriais. Eles são mantidos em a
 - Feriados reconhecidos pelo calendário recebem somente os horários especiais cadastrados; sem uma regra expressa, o funcionamento fica como não confirmado. O calendário municipal não é completo: registre feriados locais conhecidos em `feriadosLocais` e consulte a fonte oficial.
 - Para destinos com entradas agendadas, o montador espera pelo próximo horário publicado e inclui a espera na duração do roteiro. Ele não verifica nem reserva vagas; o visitante precisa conferir disponibilidade e agendar na fonte oficial.
 - Os tempos e as distâncias são uma referência de carro pelas estradas do OpenStreetMap, calculada pelo OSRM sem trânsito. Podem mudar por obras, trânsito, clima e condições da via.
-- Os segmentos desenhados no mapa conectam os pontos; são linhas de referência e **não o traçado das ruas**. O botão Google Maps abre a rota rodoviária para navegação.
+- O traçado no mapa segue as estradas: ao exibir um roteiro, o site consulta o serviço público OSRM (routing.openstreetmap.de). Se o serviço não responder, aparece uma linha tracejada ligando os pontos. O botão Google Maps abre a rota para navegação.
+- Convento da Penha: no período de verão cadastrado, quando o carro particular não pode subir, o roteiro soma uma subida a pé ou de van (tempo estimado).
 - O cálculo de custo considera combustível e alimentação conforme os valores editáveis do formulário. Entradas, pedágios, estacionamento, manutenção e outros gastos não estão incluídos.
 - O tempo sugerido em cada destino e a folga entre paradas são estimativas, não uma garantia de duração.
 

@@ -262,7 +262,7 @@ function migalhas(p) {
   const lis = itens.map(([nome, url]) => url
     ? `<li class="breadcrumb-item"><a href="${url}">${esc(nome)}</a></li>`
     : `<li class="breadcrumb-item active" aria-current="page">${esc(nome)}</li>`).join("");
-  return `<nav aria-label="Você está em" class="migalhas"><div class="container"><ol class="breadcrumb small mb-0 py-2">${lis}</ol></div></nav>`;
+  return `<nav aria-label="Você está em" class="migalhas"><div class="container"><ol class="breadcrumb mb-0">${lis}</ol></div></nav>`;
 }
 
 function jsonld(p, url) {
