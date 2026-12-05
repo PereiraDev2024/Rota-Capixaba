@@ -137,11 +137,14 @@
     ordem.forEach(function (d) {
       var tr = trecho(anterior, d), dist = tr.km, min = tr.min;
       distanciaTotal += dist; estrada += min; t += min;
+      // Se o carro não pode subir até o local neste horário, soma a subida a pé ou de van
+      var subida = window.RCHorarios.subidaSemCarro(d, t, e.dataPasseio);
+      if (subida) t += subida.minutos;
       var funcionamento = window.RCHorarios.avaliarVisita(d, t, d.duracaoMin, e.dataPasseio);
       if (!incompatibilidade && (funcionamento.estado === "fechado" || (funcionamento.estado === "aberto" && !funcionamento.compativel))) incompatibilidade = { destino: d, funcionamento: funcionamento };
       var inicioVisita = funcionamento.inicioVisitaMin == null ? t : funcionamento.inicioVisitaMin;
       paradas.push({ destino: d, chegada: t, inicioVisita: inicioVisita, esperaMin: funcionamento.esperaMin || 0,
-        saida: inicioVisita + d.duracaoMin, km: dist, minEstrada: min, funcionamento: funcionamento });
+        saida: inicioVisita + d.duracaoMin, km: dist, minEstrada: min, funcionamento: funcionamento, subida: subida });
       visita += d.duracaoMin;
       t = inicioVisita + d.duracaoMin + MARGEM_MIN;
       anterior = d;
@@ -248,6 +251,8 @@
         '<p class="small text-secondary mb-0">Tente aumentar o tempo ou o orçamento, sair de outra cidade ou tirar alguma preferência.</p></div>' +
         renderizarFora(res.fora);
       elMapa.hidden = true;
+      var acoesSemRoteiro = document.getElementById("acoes-mapa");
+      if (acoesSemRoteiro) acoesSemRoteiro.hidden = true;
       return;
     }
     var html = '<p class="text-secondary small mb-2">' + res.opcoes.length + (res.opcoes.length === 1 ? " roteiro encontrado" : " roteiros encontrados") +
@@ -261,7 +266,8 @@
         '<div class="opcao-numeros">' +
         '<span><i class="bi bi-clock"></i> ' + duracao(r.totalMin) + "</span>" +
         '<span><i class="bi bi-cash-coin"></i> ' + reais(r.custo) + "</span>" +
-        '<span><i class="bi bi-car-front"></i> ' + Math.round(r.km) + " km</span>" +
+        // soma dos trechos já arredondados, para bater com os quilômetros mostrados na linha do tempo
+        '<span><i class="bi bi-car-front"></i> ' + (r.paradas.reduce(function (s, p) { return s + Math.round(p.km); }, 0) + Math.round(r.kmVolta)) + " km</span>" +
         '<span><i class="bi bi-house-door"></i> volta às ' + horaComDia(r.retorno, e.dataPasseio) + "</span>" +
         "</div></header>" +
         '<ol class="linha-tempo">' +
@@ -271,9 +277,14 @@
         var entradaAgendada = p.esperaMin ? ' <span class="small d-block text-secondary">Aguarda ' + duracao(p.esperaMin) + ' pela próxima entrada (' + hora(p.inicioVisita) + '); a vaga precisa ser reservada.</span>' : "";
         html += '<li class="lt-trecho"><span class="lt-hora"></span><span class="lt-texto"><i class="bi bi-car-front"></i> ' +
           duracao(p.minEstrada) + " de estrada · " + Math.round(p.km) + " km</span></li>" +
+          (p.subida ? '<li class="lt-trecho"><span class="lt-hora"></span><span class="lt-texto"><i class="bi bi-person-walking"></i> ' +
+            duracao(p.subida.minutos) + " de subida a pé ou de van · " + esc(p.subida.texto) +
+            ' <a href="' + esc(p.subida.fonte.url) + '" target="_blank" rel="noopener">fonte oficial</a></span></li>' : "") +
           '<li class="lt-parada"><span class="lt-hora">' + hora(p.chegada) + '</span><span class="lt-texto"><a href="/destinos/' + p.destino.id + '/">' +
           esc(p.destino.nome) + "</a> <span class=\"text-secondary\">· " + duracao(p.destino.duracaoMin) + " no local</span>" +
           (p.funcionamento.estado === "nao_confirmado" ? ' <span class="badge text-bg-warning">horário não confirmado</span>' : "") +
+          (p.funcionamento.estado === "livre" ? ' <span class="badge text-bg-success">acesso livre</span>' +
+            (p.funcionamento.restricoes ? ' <span class="small d-block text-secondary">' + esc(p.funcionamento.restricoes) + "</span>" : "") : "") +
           (p.funcionamento.estado === "aberto" && p.funcionamento.restricoes ? ' <span class="small d-block text-secondary">' + esc(p.funcionamento.restricoes) + ' · <a href="' + esc(p.funcionamento.fonte.url) + '" target="_blank" rel="noopener">fonte oficial</a></span>' : "") +
           (p.funcionamento.estado === "nao_confirmado" ? ' <span class="small d-block text-secondary">Consulte a <a href="' + esc(p.destino.horario.fonte.url) + '" target="_blank" rel="noopener">fonte oficial</a> antes de viajar.</span>' : "") +
           entradaAgendada +
@@ -387,6 +398,14 @@
 
   function desenharMapa(r, e) {
     elMapa.hidden = false;
+    // Botão sob o mapa: abre no Google Maps a rota que está sendo mostrada
+    var acoes = document.getElementById("acoes-mapa");
+    if (acoes) {
+      acoes.hidden = false;
+      document.getElementById("abrir-maps").href = linkGoogleMaps(r, e);
+      document.getElementById("acoes-mapa-texto").textContent =
+        "Opção " + (opcoesAtuais.indexOf(r) + 1) + ": " + r.ordem.map(function (d) { return d.nome; }).join(" → ");
+    }
     if (!window.L) {
       elMapa.innerHTML = '<p class="alert alert-warning m-3">O roteiro foi montado, mas o mapa não carregou. Tente recarregar a página para ver o trajeto.</p>';
       return;
@@ -402,8 +421,38 @@
       L.marker([d.lat, d.lon], { icon: RCMapa.icone(String(i + 1)) }).bindPopup("<strong>" + (i + 1) + ". " + esc(d.nome) + "</strong>").addTo(camada);
     });
     pontos.push([e.partida.lat, e.partida.lon]);
-    L.polyline(pontos, { color: "#0e6b62", weight: 4, opacity: 0.8, dashArray: "8 8" }).addTo(camada);
+    // Linha provisória (tracejada) enquanto o traçado pelas estradas é carregado
+    var provisoria = L.polyline(pontos, { color: "#0e6b62", weight: 3, opacity: 0.5, dashArray: "6 8" }).addTo(camada);
     setTimeout(function () { mapa.invalidateSize(); mapa.fitBounds(L.latLngBounds(pontos).pad(0.2)); }, 50);
+
+    var camadaDesteRoteiro = camada;
+    tracadoEstrada(pontos).then(function (linha) {
+      // Ignora se o visitante já trocou de roteiro ou se o serviço não respondeu
+      if (camada !== camadaDesteRoteiro || !linha) return;
+      camada.removeLayer(provisoria);
+      L.polyline(linha, { color: "#ffffff", weight: 8, opacity: 0.9 }).addTo(camada);
+      L.polyline(linha, { color: "#0e6b62", weight: 5, opacity: 0.95 }).addTo(camada);
+      mapa.fitBounds(L.latLngBounds(linha).pad(0.12));
+    });
+  }
+
+  // Traçado real pelas estradas (OpenStreetMap + roteador OSRM do serviço público da FOSSGIS).
+  // Uma consulta por roteiro exibido, guardada em memória para não repetir.
+  // Se falhar, o mapa continua com a linha tracejada.
+  var cacheTracados = {};
+  function tracadoEstrada(pontos) {
+    var coords = pontos.map(function (p) { return p[1].toFixed(5) + "," + p[0].toFixed(5); }).join(";");
+    if (cacheTracados[coords]) return Promise.resolve(cacheTracados[coords]);
+    var url = "https://routing.openstreetmap.de/routed-car/route/v1/driving/" + coords + "?overview=full&geometries=geojson";
+    return fetch(url)
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || j.code !== "Ok" || !j.routes || !j.routes[0]) return null;
+        var linha = j.routes[0].geometry.coordinates.map(function (c) { return [c[1], c[0]]; });
+        cacheTracados[coords] = linha;
+        return linha;
+      })
+      .catch(function () { return null; });
   }
 
   form.addEventListener("submit", function (ev) {

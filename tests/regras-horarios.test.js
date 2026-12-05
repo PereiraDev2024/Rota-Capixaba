@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
-const { horarioNoDia, avaliarVisita } = require('../src/estaticos/assets/regras-horarios.js');
+const { horarioNoDia, avaliarVisita, subidaSemCarro } = require('../src/estaticos/assets/regras-horarios.js');
 const horarios = JSON.parse(readFileSync('src/dados/horarios.json', 'utf8'));
 
 function destino(horario) { return { id: 'teste', horario }; }
@@ -112,4 +112,23 @@ test('a duração da visita é contada a partir do horário reservado', () => {
   const d = destino(confirmado({ dias: { 1: [[480, 1020]] }, entradas: [780] }));
   assert.equal(avaliarVisita(d, 12 * 60 + 45, 240, '2026-11-30').compativel, true);
   assert.equal(avaliarVisita(d, 12 * 60 + 45, 241, '2026-11-30').compativel, false);
+});
+
+test('praia pública aparece como acesso livre, sem bloquear o roteiro', () => {
+  const info = horarioNoDia(destino(horarios['praia-da-costa']), '2026-12-07');
+  assert.equal(info.estado, 'livre');
+  assert.notEqual(avaliarVisita(destino(horarios['praia-da-costa']), 600, 150, '2026-12-07').estado, 'fechado');
+});
+
+test('Convento no verão: carro só até a primeira missa; depois soma a subida a pé ou de van', () => {
+  const convento = destino(horarios['convento-da-penha']);
+  // segunda-feira, 07/12/2026: carro liberado até 7h
+  assert.equal(subidaSemCarro(convento, 6 * 60 + 50, '2026-12-07'), null);
+  const depois = subidaSemCarro(convento, 8 * 60 + 16, '2026-12-07');
+  assert.equal(depois.minutos, 20);
+  assert.match(depois.texto, /primeira missa/);
+  // domingo, 06/12/2026: carro liberado só até 5h
+  assert.ok(subidaSemCarro(convento, 6 * 60, '2026-12-06'));
+  // fora da temporada (março de 2027) não há restrição cadastrada
+  assert.equal(subidaSemCarro(convento, 8 * 60 + 16, '2027-03-01'), null);
 });

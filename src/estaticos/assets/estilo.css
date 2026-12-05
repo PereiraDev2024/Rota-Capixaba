@@ -180,7 +180,14 @@ h1, h2, h3, .titulo-secao { letter-spacing: -0.02em; }
 .rodape a { color: rgba(255, 255, 255, .9); text-decoration: none; }
 .rodape a:hover { color: #fff; text-decoration: underline; }
 .creditos li { margin-bottom: .5rem; }
-.aviso-cookies { max-width: 30rem; margin: 1rem 1rem 0 auto; background: var(--rc-texto); color: #fff; border-radius: var(--rc-raio); padding: 1rem 1.25rem; }
+.aviso-cookies {
+  position: fixed; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); left: auto; z-index: 1050;
+  width: calc(100% - 2rem); max-width: 30rem;
+  background: var(--rc-texto); color: #fff; border-radius: var(--rc-raio); padding: 1rem 1.25rem;
+}
+.acoes-mapa:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; margin-top: .75rem; }
+.acoes-mapa .btn { white-space: nowrap; }
+@media (max-width: 575.98px) { .acoes-mapa .btn { width: 100%; } }
 .aviso-cookies:not([hidden]) { display: flex; align-items: center; gap: .75rem; }
 .aviso-cookies p { flex: 1; }
 .aviso-cookies button { flex: 0 0 auto; }
@@ -196,7 +203,7 @@ h1, h2, h3, .titulo-secao { letter-spacing: -0.02em; }
   .lista-mapa { max-height: 38vh; }
   .opcao { padding: 1rem; }
   .opcao-numeros span { font-size: .78rem; }
-  .aviso-cookies { margin: .5rem .5rem 0 auto; padding: .65rem .8rem; gap: .5rem; }
+  .aviso-cookies { right: .5rem; bottom: calc(.5rem + env(safe-area-inset-bottom, 0px)); width: calc(100% - 1rem); padding: .65rem .8rem; gap: .5rem; }
   .capa-foto { min-height: 420px; }
   .capa-foto-conteudo { padding-top: 4rem; padding-bottom: 3rem; }
   .passos { margin-top: 1.5rem; }

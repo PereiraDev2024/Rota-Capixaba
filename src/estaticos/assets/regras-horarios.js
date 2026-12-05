@@ -24,6 +24,8 @@
     if (excecao && excecao.fechado) return { estado: "fechado", motivo: excecao.motivo || "Fechado nesta data." };
     if (excecao && excecao.faixas) return { estado: "aberto", faixas: excecao.faixas, entradas: excecao.entradas || h.entradas, temporada: null,
       limiteAcessoMin: excecao.limiteAcessoMin ?? h.limiteAcessoMin, restricoes: excecao.restricoes || h.restricoes || "", fonte: excecao.fonte || h.fonte };
+    // Espaço público sem horário de funcionamento (por exemplo, praias)
+    if (h.situacao === "acesso_livre") return { estado: "livre", restricoes: h.restricoes || "", fonte: h.fonte };
     var feriadoMunicipal = (h.feriadosLocais || []).some(function (f) { return f.mesDia === data.slice(5); });
     if (feriadoNacionalOuEstadual(data) || feriadoMunicipal) {
       if (h.feriados) return { estado: "aberto", faixas: h.feriados, entradas: h.entradas, limiteAcessoMin: h.limiteAcessoMin, restricoes: h.restricoes || "", fonte: h.fonte };
@@ -62,7 +64,23 @@
       saida: fim, compativel: cabe,
       motivo: cabe ? "" : (limiteAcesso != null && horaInicio > limiteAcesso ? "A chegada prevista ultrapassa o horário limite de acesso." : "O período estimado da visita não cabe no horário de funcionamento.") });
   }
-  var api = { horarioNoDia: horarioNoDia, avaliarVisita: avaliarVisita, feriadoNacionalOuEstadual: feriadoNacionalOuEstadual };
+  // Quando o carro particular não pode subir até o local no horário de chegada (ex.: Convento da Penha
+  // no verão), devolve o tempo extra de subida a pé ou de van. Sem restrição, devolve null.
+  function subidaSemCarro(destino, chegada, dataBase) {
+    var h = destino && destino.horario;
+    if (!h || !/^\d{4}-\d{2}-\d{2}$/.test(dataBase || "")) return null;
+    var data = new Date(dataBase + "T12:00:00");
+    data.setDate(data.getDate() + Math.floor(chegada / 1440));
+    var iso = isoLocal(data), dia = String(data.getDay());
+    var s = (h.temporadas || []).find(function (t) { return iso >= t.inicio && iso <= t.fim && t.subidaSemCarro; });
+    var regra = s ? s.subidaSemCarro : h.subidaSemCarro;
+    if (!regra) return null;
+    var limite = regra.carroAteMin && regra.carroAteMin[dia];
+    var hora = ((chegada % 1440) + 1440) % 1440;
+    if (limite != null && hora <= limite) return null;
+    return { minutos: regra.minutos, texto: regra.texto, fonte: (s && s.fonte) || h.fonte };
+  }
+  var api = { horarioNoDia: horarioNoDia, avaliarVisita: avaliarVisita, feriadoNacionalOuEstadual: feriadoNacionalOuEstadual, subidaSemCarro: subidaSemCarro };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.RCHorarios = api;
 })(typeof window !== "undefined" ? window : globalThis);

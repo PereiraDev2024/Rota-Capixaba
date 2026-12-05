@@ -107,7 +107,7 @@ for (const d of destinos) {
   const caminho = `/destinos/${d.id}/`;
   exigir(!caminhos.has(caminho), `Caminho de destino duplicado: ${caminho}.`);
   caminhos.add(caminho);
-  exigir(Boolean(horarios[d.id]) && ["confirmada", "nao_confirmada"].includes(horarios[d.id].situacao), `Horários ausentes ou inválidos para ${d.id}.`);
+  exigir(Boolean(horarios[d.id]) && ["confirmada", "nao_confirmada", "acesso_livre"].includes(horarios[d.id].situacao), `Horários ausentes ou inválidos para ${d.id}.`);
 }
 exigir(Object.keys(horarios).length === destinos.length, "horarios.json deve ter um registro para cada destino.");
 for (const [id, h] of Object.entries(horarios)) {
@@ -166,7 +166,7 @@ for (const d of destinos) {
       }).join("");
       const fonte = `<p class="small mb-0">Fonte do horário regular: <a href="${esc(h.fonte.url)}" rel="noopener">${esc(h.fonte.nome)}</a> · conferido em ${esc(h.verificadoEm)}</p>`;
       const feriadosLocais = (h.feriadosLocais || []).map((f) => `<p class="small mb-1">Feriado municipal (${esc(f.mesDia.split("-").reverse().join("/"))}): ${esc(f.nome)}. <a href="${esc(f.fonte.url)}" rel="noopener">Calendário oficial</a> · conferido em ${esc(f.verificadoEm)}</p>`).join("");
-      return `<p>${h.situacao === "confirmada" ? `Horário regular: ${esc(linhas)}` : "Horário não confirmado."}</p>${temporada}<p class="small text-secondary mb-1">${esc(h.restricoes || "")}</p>${feriadosLocais}${fonte}`;
+      return `<p>${h.situacao === "confirmada" ? `Horário regular: ${esc(linhas)}` : h.situacao === "acesso_livre" ? "Acesso livre: espaço público, sem horário de funcionamento." : "Horário não confirmado."}</p>${temporada}<p class="small text-secondary mb-1">${esc(h.restricoes || "")}</p>${feriadosLocais}${fonte}`;
     })())
     .replaceAll("{{D_LAT}}", String(d.lat))
     .replaceAll("{{D_LON}}", String(d.lon));
